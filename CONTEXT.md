@@ -8,6 +8,10 @@
 
 **Comp** — A target final board: champions, their positions, and item assignments.
 
+**Match plan** — Per-game working state (current Collab group, held units, and pinned target comp/substitutes), distinct from a saved reusable **Comp** template.
+
+**Team code** — A TFT team planner code copied by the user and pasted into the local database to import a **Comp** (no web comp scraping).
+
 **Flex builder** — Given the current Collab group and the units the player holds, proposes boards that maximize active traits while favoring higher-cost units, and suggests **substitutes**.
 
 **Substitute** — A unit that can replace a planned unit while keeping or improving trait activations (e.g., Leona for Dr. Mundo).
