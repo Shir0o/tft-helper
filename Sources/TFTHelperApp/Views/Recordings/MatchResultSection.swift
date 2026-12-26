@@ -232,7 +232,7 @@ private enum MatchDisplay {
                     champion: champion,
                     name: champion?.nameZh ?? RiotNames.plainName(unit.characterId),
                     stars: min(max(unit.tier ?? 0, 0), 4),
-                    items: unit.items.map(RiotNames.plainName).joined(separator: "、")
+                    items: unit.items.map { MatchResults.names?.item($0) ?? RiotNames.plainName($0) }.joined(separator: "、")
                 )
             }
             .sorted { ($0.stars, $0.champion?.cost ?? 0, $1.id) > ($1.stars, $1.champion?.cost ?? 0, $0.id) }

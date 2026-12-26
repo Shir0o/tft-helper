@@ -1,17 +1,27 @@
 import Foundation
 
-/// Finds the bundled champion or trait for an ID from Riot's match data, which
+/// Finds the bundled champion, trait or item name for an ID from Riot's match data, which
 /// may be written differently ("TFT19_Ahri", "DA_19_Ahri", "DA_Ahri19").
 public struct RiotNames: Sendable {
     private let setNumber: Int
     private let champions: [String: TFTChampion]
     private let traits: [String: TFTTrait]
+    private let items: [String: String]
 
     public init(_ setData: SetData) {
+        // Without the file, items fall back to their English names.
+        self.init(setData, itemNames: (try? SetData.loadBundledItemNames()) ?? [:])
+    }
+
+    init(_ setData: SetData, itemNames: [String: String]) {
         setNumber = setData.setNumber
         let number = setData.setNumber
         champions = Self.index(setData.champions, id: \.id, name: \.name, setNumber: number)
         traits = Self.index(setData.traits, id: \.id, name: \.name, setNumber: number)
+        items = Dictionary(
+            itemNames.map { (Self.itemKey($0.key, setNumber: number), $0.value) },
+            uniquingKeysWith: { first, _ in first }
+        )
     }
 
     public func champion(_ id: String) -> TFTChampion? {
@@ -21,6 +31,32 @@ public struct RiotNames: Sendable {
     public func trait(_ id: String) -> TFTTrait? {
         traits[Self.key(id, setNumber: setNumber)]
     }
+
+    /// The official Taiwan name of an item, or its readable English name when
+    /// it isn't bundled.
+    public func item(_ id: String) -> String {
+        items[Self.itemKey(id, setNumber: setNumber)] ?? Self.plainName(id)
+    }
+
+    /// Items Riot renamed or replaced while keeping the old internal name.
+    static let renamedItems = [
+        "guardianangel": "edgeofnight",
+        "madredsbloodrazor": "giantslayer",
+        "unstableconcoction": "handofjustice",
+        "rapidfirecannon": "redbuff",
+        "redemption": "spiritvisage",
+        "powergauntlet": "strikersflail",
+        "statikkshiv": "voidstaff",
+        "frozenheart": "protectorsvow",
+        "nightharvester": "steadfastheart",
+        "leviathan": "nashorstooth",
+        "spectralgauntlet": "evenshroud",
+        "runaanshurricane": "krakensfury",
+        "trapclaw": "strikersflail",
+        "seraphsembrace": "bluebuff",
+        "forceofnature": "tacticianscrown",
+        "tacticiansscepter": "tacticiansshield"
+    ]
 
     /// A readable name for anything not bundled: "TFT_Item_InfinityEdge"
     /// becomes "Infinity Edge".
@@ -65,6 +101,24 @@ public struct RiotNames: Sendable {
             .map { $0.hasSuffix(number) ? String($0.dropLast(number.count)) : $0 }
             .joined()
             .filter { $0.isLetter || $0.isNumber }
+    }
+
+    /// Like `key`, but items keep their name from set to set, so any set's
+    /// prefix is dropped: "TFT5_Item_DeathbladeRadiant", "DA_DeathbladeRadiant".
+    private static func itemKey(_ id: String, setNumber: Int) -> String {
+        var words = id.split(separator: "_").map { $0.lowercased() }
+        while words.count > 1, isPrefix(words[0]) || words[0] == "component" { words.removeFirst() }
+        var key = words
+            .map { $0.count > 2 && $0.hasSuffix(String(setNumber)) ? String($0.dropLast(String(setNumber).count)) : $0 }
+            .joined()
+            .filter { $0.isLetter || $0.isNumber }
+        if key.hasSuffix("emblemitem") { key.removeLast("item".count) }
+        // Older IDs call Sunfire Cape "RedBuff"; the current Red Buff is "DA_RedBuff".
+        if id.lowercased().hasPrefix("tft"), key.hasPrefix("redbuff") {
+            key = "sunfirecape" + key.dropFirst("redbuff".count)
+        }
+        let suffix = key.hasSuffix("radiant") ? "radiant" : ""
+        return renamedItems[String(key.dropLast(suffix.count))].map { $0 + suffix } ?? key
     }
 
     private static func isPrefix(_ word: String) -> Bool {

@@ -62,6 +62,14 @@ public struct SetData: Codable, Sendable {
         traits.first { $0.id == id }
     }
 
+    /// Official Taiwan item names by item id.
+    static func loadBundledItemNames() throws -> [String: String] {
+        guard let url = resourceURL("items-zh-tw", "json") else {
+            throw SetDataError.resourceNotFound
+        }
+        return try JSONDecoder().decode([String: String].self, from: Data(contentsOf: url))
+    }
+
     private static func resourceURL(_ name: String, _ ext: String) -> URL? {
         // The packaged .app keeps the resource bundle in Contents/Resources.
         // When it is there, never fall through to Bundle.module, which traps if missing.

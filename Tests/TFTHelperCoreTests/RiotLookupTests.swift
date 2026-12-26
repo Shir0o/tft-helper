@@ -216,6 +216,27 @@ final class RiotNamesTests: XCTestCase {
         XCTAssertNil(names.champion("TFT19_Nobody"))
     }
 
+    func testItemsHaveOfficialTaiwanNames() throws {
+        let bundled = try SetData.loadBundledItemNames()
+        XCTAssertGreaterThan(bundled.count, 150)
+        for (id, name) in bundled { XCTAssertEqual(names.item(id), name, id) }
+        for target in RiotNames.renamedItems.values {
+            XCTAssertNotNil(names.item(target).range(of: "\\p{Han}", options: .regularExpression), target)
+        }
+
+        let spellings = [
+            "DA_Deathblade": "死神之刃", "TFT_Item_Deathblade": "死神之刃",
+            "TFT5_Item_DeathbladeRadiant": "聖光死神之刃", "DA_GiantSlayer_Radiant": "聖光巨人殺手",
+            "TFT_Item_GuardianAngel": "夜色緣界", "TFT5_Item_GuardianAngelRadiant": "聖光夜色緣界",
+            "TFT_Item_RapidFireCannon": "紅Buff", "DA_Artifact_RapidFireCannon": "衝擊火炮",
+            "TFT_Item_RedBuff": "日炎斗篷", "DA_RedBuff": "紅Buff",
+            "TFT_Item_RunaansHurricane": "海妖之怒", "TFT_Item_IonicSpark": "離子星火",
+            "TFT_Item_FryingPan": "平底鍋", "TFT19_Item_OceanSongEmblemItem": "海灘流行樂徽章",
+            "TFT_Item_NotReal": "Not Real"
+        ]
+        for (id, name) in spellings { XCTAssertEqual(names.item(id), name, id) }
+    }
+
     func testPlainNames() {
         let expected = [
             "TFT19_Akali": "Akali", "DA_Ahri18": "Ahri", "DA_19_Ahri": "Ahri",

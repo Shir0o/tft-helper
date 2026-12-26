@@ -8,7 +8,7 @@ Usage:
     python3 scripts/update_set_data.py --write
 
 Data Dragon (en_US and zh_TW) supplies champion and trait ids, names and costs;
-item data is read only to check which traits have an emblem. Data Dragon has no
+item names come from it too, and show which traits have an emblem. Data Dragon has no
 breakpoints or champion traits, so those come from the official TFT site of
 Tencent, the game's publisher in China. --write copies them into set19.json;
 without it the script only reports differences. Each champion
@@ -31,6 +31,9 @@ DEFAULT_SET_FILE = (
     / "Resources"
     / "set19.json"
 )
+ITEMS_FILE = "items-zh-tw.json"
+# Data Dragon leaves these in English; the game's own zh_TW text has them.
+ITEM_NAME_FIXES = {"DA_IonicSpark": "離子星火", "DA_IonicSparkRadiant": "聖光離子星火"}
 DDRAGON_BASE = "https://ddragon.leagueoflegends.com"
 TENCENT_BASE = "https://game.gtimg.cn/images/lol/act/img/tft/js"
 # In Data Dragon but on no champion: a leftover, and later stages of Seraphine's trait.
@@ -91,6 +94,11 @@ def write_set_data(set_data: dict, path: Path) -> None:
         + '  "traits": [\n' + rows(set_data["traits"]) + "\n  ]\n}\n",
         encoding="utf-8",
     )
+
+
+def item_names(items_tw: dict) -> dict:
+    names = {identifier: items_tw[identifier]["name"] for identifier in sorted(items_tw)}
+    return {identifier: ITEM_NAME_FIXES.get(identifier, name) for identifier, name in names.items()}
 
 
 def latest_version() -> str:
@@ -252,12 +260,18 @@ def main() -> int:
     dd = {key: {v.get("id", k): v for k, v in data.items()} for key, data in dd.items()}
 
     set_data = json.loads(args.set_file.read_text(encoding="utf-8"))
+    items_path = args.set_file.parent / ITEMS_FILE
     official = fetch_official()
     print(f"Official trait data is for patch {official['patch']}.")
     if args.write:
         apply_official(set_data, official)
         write_set_data(set_data, args.set_file)
+        items_path.write_text(
+            json.dumps(item_names(dd["item", "zh_TW"]), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
     errors = validate_set_data(set_data, version, args.set_file.parent, dd, official)
+    if not items_path.is_file() or json.loads(items_path.read_text(encoding="utf-8")) != item_names(dd["item", "zh_TW"]):
+        errors.append(f"{ITEMS_FILE} is missing or differs from Data Dragon {version} zh_TW")
 
     if errors:
         print(f"Validation failed with {len(errors)} error(s):", file=sys.stderr)
