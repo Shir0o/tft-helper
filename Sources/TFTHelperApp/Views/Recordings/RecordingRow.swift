@@ -4,6 +4,7 @@ import TFTHelperCore
 struct RecordingRow: View {
     let sidecar: Sidecar
     let controller: RecordingController
+    let results: MatchResults
     let requestDelete: () -> Void
     @Environment(\.palette) private var palette
 
@@ -17,6 +18,7 @@ struct RecordingRow: View {
                 Spacer(minLength: 0)
                 starButton
             }
+            MatchResultSection(sidecar: sidecar, results: results)
             RecordingActions(
                 sidecar: sidecar,
                 hasVideo: controller.videoURL(for: sidecar) != nil,

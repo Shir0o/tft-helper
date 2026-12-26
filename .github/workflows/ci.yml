@@ -35,15 +35,28 @@ jobs:
           test -s "$APP/Contents/Resources/AppIcon.icns"
           iconutil -c iconset "$APP/Contents/Resources/AppIcon.icns" -o "$RUNNER_TEMP/AppIcon.iconset"
 
-      - name: Guard against Riot client and service access
+      - name: Guard against Riot client and in-game access
         run: |
-          status=0
-          grep -rniE 'lockfile|api\.riotgames\.com|riotgames\.com/(lol|tft|riot)/|(127\.0\.0\.1|localhost):2999' Sources || status=$?
           # grep exits 1 only when nothing matched; a match (0) or a grep error (2) fails the build.
-          if [ "$status" -ne 1 ]; then
-            echo "error: Sources must not use the Riot client, Live Client API or Riot API" >&2
-            exit 1
-          fi
+          forbid() {
+            message=$1; shift
+            status=0
+            grep -rniE "$@" || status=$?
+            if [ "$status" -ne 1 ]; then
+              echo "error: $message" >&2
+              exit 1
+            fi
+          }
+          riot=Sources/TFTHelperCore/Riot
+          test -d "$riot"
+          forbid "Sources must not use the Riot client or the Live Client API" \
+            'lockfile|liveclientdata|:2999|127\.0\.0\.1|localhost' Sources
+          # Only the optional post-game results may talk to Riot, and only from this folder.
+          forbid "Only $riot may use riotgames.com" 'riotgames\.com' \
+            Sources/TFTHelperApp $(find Sources/TFTHelperCore -mindepth 1 -maxdepth 1 ! -name Riot ! -name Resources)
+          forbid "Post-game results may use only Riot's account and TFT match services" \
+            '/(lol|val|lor|riftbound)/|/tft/(spectator|league|summoner|status)|spectator' "$riot"
+          forbid "Never commit an API key" 'RGAPI-[0-9a-f]{8}' Sources Tests
 
       - name: Launch the app and take screenshots
         run: |

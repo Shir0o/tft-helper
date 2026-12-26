@@ -45,7 +45,7 @@ struct RecordingsView: View {
             spacing: 10
         ) {
             ForEach(model.recordings) { sidecar in
-                RecordingRow(sidecar: sidecar, controller: model.controller) {
+                RecordingRow(sidecar: sidecar, controller: model.controller, results: model.results) {
                     pendingDelete = sidecar
                     isConfirmingDelete = true
                 }

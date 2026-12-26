@@ -32,6 +32,7 @@ enum MainTab: CaseIterable, Identifiable {
 @Observable
 final class AppModel {
     let controller: RecordingController
+    let results: MatchResults
 
     var selectedTab: MainTab = .recordings
     var isShowingSettings = false
@@ -52,6 +53,7 @@ final class AppModel {
 
     init(controller: RecordingController) {
         self.controller = controller
+        results = MatchResults(controller: controller)
         retentionLimit = controller.retentionLimit
         // Launch argument used by CI to screenshot a tab: -startTab builder
         if UserDefaults.standard.string(forKey: "startTab") == "builder" { selectedTab = .builder }
@@ -69,7 +71,10 @@ final class AppModel {
             .sink { [weak self] in self?.stampCount = $0 }
             .store(in: &subscriptions)
         controller.$gameRunning.removeDuplicates()
-            .sink { [weak self] in self?.gameRunning = $0 }
+            .sink { [weak self] in
+                self?.gameRunning = $0
+                self?.updateResultsBlock()
+            }
             .store(in: &subscriptions)
         controller.$recordings.removeDuplicates()
             .sink { [weak self] in self?.recordings = $0 }
@@ -95,12 +100,19 @@ final class AppModel {
     private func phaseChanged(to new: RecordingController.Phase) {
         let old = phase
         phase = new
+        updateResultsBlock()
         let wasActive = Self.isActive(old)
         if !wasActive && new == .recording {
             selectedTab = .builder
         } else if wasActive && !Self.isActive(new) {
             selectedTab = .recordings
         }
+    }
+
+    /// Runs in the same moment as the change, so a game that starts cancels
+    /// any request to Riot at once.
+    private func updateResultsBlock() {
+        results.setBlocked(gameRunning || phase != .idle)
     }
 
     private static func isActive(_ phase: RecordingController.Phase) -> Bool {

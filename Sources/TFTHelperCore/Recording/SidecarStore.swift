@@ -35,36 +35,45 @@ public struct RiotTraitSummary: Codable, Hashable, Sendable {
     public let numUnits: Int
     public let tierCurrent: Int?
     public let tierTotal: Int?
+    /// Riot's colour for the tier: 1 bronze, 2 silver, 3 gold, 4 prismatic.
+    public let style: Int?
 
-    public init(name: String, numUnits: Int, tierCurrent: Int? = nil, tierTotal: Int? = nil) {
+    public init(name: String, numUnits: Int, tierCurrent: Int? = nil, tierTotal: Int? = nil, style: Int? = nil) {
         self.name = name
         self.numUnits = numUnits
         self.tierCurrent = tierCurrent
         self.tierTotal = tierTotal
+        self.style = style
     }
 }
 
-/// Post-game summary found in sidecars written by older versions. Nothing
-/// creates it any more; it is kept so those files load and save unchanged.
+/// The user's own result, from Riot's match data. Files from older versions
+/// lack the later fields, so every new field must be optional.
 public struct RiotMatchSummary: Codable, Hashable, Sendable {
     public let finalBoard: [RiotFinalUnit]
     public let items: [String]
     public let traits: [RiotTraitSummary]
     public let lastRound: Int?
     public let timeEliminated: Double?
+    public let placement: Int?
+    public let level: Int?
 
     public init(
         finalBoard: [RiotFinalUnit] = [],
         items: [String] = [],
         traits: [RiotTraitSummary] = [],
         lastRound: Int? = nil,
-        timeEliminated: Double? = nil
+        timeEliminated: Double? = nil,
+        placement: Int? = nil,
+        level: Int? = nil
     ) {
         self.finalBoard = finalBoard
         self.items = items
         self.traits = traits
         self.lastRound = lastRound
         self.timeEliminated = timeEliminated
+        self.placement = placement
+        self.level = level
     }
 }
 
@@ -353,7 +362,7 @@ public final class RetentionManager {
         limit: Int,
         protecting protectedMatchIDs: Set<String> = []
     ) -> [Sidecar] {
-        let games = Dictionary(grouping: recordings) { $0.gameId ?? $0.matchId }.values
+        let games = Dictionary(grouping: recordings, by: \.gameKey).values
             .map { files in files.sorted { ($0.startedAt, $0.matchId) < ($1.startedAt, $1.matchId) } }
             .sorted { ($0[0].startedAt, $0[0].matchId) < ($1[0].startedAt, $1[0].matchId) }
         let removable = games.dropLast().filter { files in
