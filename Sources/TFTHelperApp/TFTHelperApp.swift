@@ -1,51 +1,122 @@
 import AppKit
 import SwiftUI
-import TFTHelperCore
 
 @main
-@MainActor
 struct TFTHelperApp: App {
-    @StateObject private var appState = AppState()
+    static let windowID = "helper"
+
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
-        Window("TFT Helper", id: "helper") {
-            MainWindowView()
-                .environmentObject(appState)
+        Window("TFT Helper", id: Self.windowID) {
+            RootView(model: delegate.model, builder: delegate.builder)
+                .frame(minWidth: 380, maxWidth: .infinity, minHeight: 620, maxHeight: .infinity)
         }
-        .defaultSize(width: 340, height: 760)
-        .windowResizability(.contentSize)
+        .defaultSize(width: 420, height: 900)
+        .windowResizability(.contentMinSize)
+        .commands {
+            CommandGroup(replacing: .appSettings) {
+                SettingsCommand(model: delegate.model)
+            }
+        }
 
         MenuBarExtra {
-            MenuBarMenuView()
-                .environmentObject(appState)
+            MenuBarMenu(model: delegate.model)
         } label: {
-            Text(appState.menuBarTitle)
+            MenuBarLabel(model: delegate.model)
         }
         .menuBarExtraStyle(.menu)
     }
 }
 
-struct MenuBarMenuView: View {
-    @EnvironmentObject private var appState: AppState
+/// Owns the app's state, so it outlives the window, and finishes the video
+/// file before the app quits.
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private(set) lazy var model = AppModel(controller: RecordingController())
+    private(set) lazy var builder = BuilderStore()
+
+    private var isFinishing = false
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard model.controller.phase != .idle else { return .terminateNow }
+        guard !isFinishing else { return .terminateLater }
+        isFinishing = true
+        Task {
+            await model.controller.stopForQuit()
+            finishQuitting()
+        }
+        // Never keep a logout or shutdown waiting forever.
+        let timeout = Timer(timeInterval: 20, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.finishQuitting() }
+        }
+        RunLoop.main.add(timeout, forMode: .common)
+        return .terminateLater
+    }
+
+    private func finishQuitting() {
+        guard isFinishing else { return }
+        isFinishing = false
+        NSApp.reply(toApplicationShouldTerminate: true)
+    }
+}
+
+// MARK: - Menus
+
+private struct MenuBarLabel: View {
+    let model: AppModel
+
+    var body: some View {
+        Text(model.menuBarTitle)
+    }
+}
+
+/// Reads no clock, so an open menu is not rebuilt every second.
+private struct MenuBarMenu: View {
+    let model: AppModel
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("Drop Stamp (⌘⇧M)") {
-            appState.dropStamp()
-        }
-        .disabled(!appState.isRecording)
-
+        Button(recordTitle) { model.controller.toggleRecording() }
+            .disabled(model.phase == .stopping)
+        Button("加標記（⌘⇧M）") { model.controller.dropStamp() }
+            .disabled(!model.isRecording)
         Divider()
-
-        Button("Open Helper Window") {
-            openWindow(id: "helper")
+        Button("打開 TFT Helper") {
+            openWindow(id: TFTHelperApp.windowID)
             NSApp.activate(ignoringOtherApps: true)
         }
-
         Divider()
-
-        Button("Quit") {
-            NSApplication.shared.terminate(nil)
+        Button("結束 TFT Helper") {
+            // From the run loop rather than inside this action: while the app
+            // waits for the video to be finalized, the main queue must be free.
+            NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)
         }
+    }
+
+    private var recordTitle: String {
+        switch model.phase {
+        case .idle: return "開始錄影"
+        case .waitingForWindow: return "停止等待遊戲視窗"
+        case .recording: return "停止錄影"
+        case .stopping: return "正在儲存錄影…"
+        }
+    }
+}
+
+private struct SettingsCommand: View {
+    let model: AppModel
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("設定…") {
+            openWindow(id: TFTHelperApp.windowID)
+            model.isShowingSettings = true
+        }
+        .keyboardShortcut(",", modifiers: .command)
     }
 }

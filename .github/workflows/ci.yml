@@ -26,6 +26,56 @@ jobs:
       - name: Package app bundle
         run: bash scripts/package_app.sh
 
+      - name: Check app bundle
+        run: |
+          APP=dist/TFTHelper.app
+          plutil -lint "$APP/Contents/Info.plist"
+          test -s "$APP/Contents/Resources/AppIcon.icns"
+          iconutil -c iconset "$APP/Contents/Resources/AppIcon.icns" -o "$RUNNER_TEMP/AppIcon.iconset"
+
+      - name: Guard against Riot client and service access
+        run: |
+          status=0
+          grep -rniE 'lockfile|api\.riotgames\.com|riotgames\.com/(lol|tft|riot)/|(127\.0\.0\.1|localhost):2999' Sources || status=$?
+          # grep exits 1 only when nothing matched; a match (0) or a grep error (2) fails the build.
+          if [ "$status" -ne 1 ]; then
+            echo "error: Sources must not use the Riot client, Live Client API or Riot API" >&2
+            exit 1
+          fi
+
+      - name: Launch the app and take screenshots
+        run: |
+          mkdir -p shots
+          BIN=dist/TFTHelper.app/Contents/MacOS/TFTHelperApp
+          test -x "$BIN" || BIN=$(find dist/TFTHelper.app/Contents/MacOS -type f | head -1)
+          # A sample team, so the trait builder has something to show.
+          TEAM='{"positions":{"DA_Gragas19":{"row":0,"col":2},"DA_Leona19":{"row":0,"col":3},"DA_Taric19":{"row":0,"col":4},"DA_Zoe19":{"row":3,"col":1},"DA_Graves19":{"row":3,"col":5},"DA_Sona19":{"row":3,"col":3}},"collab":["DA_Graves19"],"emblems":{},"stars":{"DA_Gragas19":3},"sonaBand":"DA_OceanSong19","size":8}'
+          defaults write com.shir0o.tft-helper builderTeam -data "$(printf '%s' "$TEAM" | xxd -p | tr -d '\n')"
+          shoot() {
+            name=$1; shift
+            "$BIN" "$@" > "shots/$name.log" 2>&1 &
+            pid=$!
+            sleep 8
+            if ! kill -0 "$pid"; then
+              echo "error: the app exited after launch" >&2
+              cat "shots/$name.log" >&2
+              exit 1
+            fi
+            screencapture -x "shots/$name.png" || echo "no screenshot available"
+            kill "$pid"
+            wait "$pid" || true
+          }
+          shoot recordings
+          shoot builder -startTab builder
+          defaults write -g AppleInterfaceStyle Dark
+          shoot builder-dark -startTab builder
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots
+
       - name: Upload app bundle artifact
         uses: actions/upload-artifact@v4
         with:

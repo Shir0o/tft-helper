@@ -1,9 +1,37 @@
 # tft-helper
 
-Personal macOS helper app for Teamfight Tactics, replacing HexKey. Planning happens on the `wayfinder:map` issue.
+A small native macOS app for Teamfight Tactics that does two things:
 
-See [CONTEXT.md](CONTEXT.md) for the domain glossary.
+- **錄影 (recordings):** a lightweight local recorder for the game window, with timestamped markers.
+- **羈絆組陣 (trait builder):** pick champions and see which Set 19 traits they activate. Placing them on the board is optional.
 
-## Download & Run
+The interface is in Traditional Chinese and uses Riot's official Taiwan names.
 
-Download `TFTHelper.app.zip` from the [latest GitHub Release](https://github.com/Shir0o/tft-helper/releases/tag/latest) or from the artifacts of a GitHub Actions run. Unzip it and open `TFTHelper.app` (you may need to right-click → Open the first time because the build is ad-hoc signed).
+## What it does and doesn't touch
+
+- It records only the game window, through macOS screen capture. Files stay in `~/Movies/TFTHelper`.
+- Automatic recording starts when macOS reports that the game app is open. The app can't tell TFT from other League modes this way, so automatic recording can be turned off in settings.
+- It does not connect to the League client or to any Riot service, and makes no network requests while running.
+- The trait builder only counts what you enter. It gives no recommendations or in-game advice.
+
+## Download and run
+
+Download `TFTHelper.app.zip` from the [latest GitHub Release](https://github.com/Shir0o/tft-helper/releases/tag/latest) or from the artifacts of a GitHub Actions run. Unzip it and open `TFTHelper.app`. The build is ad-hoc signed, so you may need to right-click and choose Open the first time. macOS asks for Screen Recording permission the first time you record.
+
+## Development
+
+```bash
+swift test
+```
+
+```bash
+bash scripts/package_app.sh
+```
+
+- `scripts/update_set_data.py` checks the bundled Set 19 data against Riot Data Dragon.
+- `scripts/make_icon.py` rebuilds `assets/AppIcon.icns` from `assets/AppIcon.svg`.
+- [CONTEXT.md](CONTEXT.md) is the glossary.
+
+## Legal
+
+TFT Helper isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
