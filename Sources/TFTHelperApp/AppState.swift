@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 import SwiftUI
+import TFTHelperCore
 
 @MainActor
 final class AppState: ObservableObject {
@@ -86,11 +87,6 @@ final class AppState: ObservableObject {
         }
 
         startLCUPolling()
-    }
-
-    deinit {
-        timer?.invalidate()
-        pollTask?.cancel()
     }
 
     // MARK: - Menu bar status
@@ -324,9 +320,13 @@ final class AppState: ObservableObject {
             lcuPhase = phase
 
             if phase == .inProgress {
-                let maybeSession = try? await client.session()
-                let session = maybeSession ?? nil
-                if let session, session.isTFT,
+                var fetchedSession: LCUSession?
+                do {
+                    fetchedSession = try await client.session()
+                } catch {
+                    fetchedSession = nil
+                }
+                if let session = fetchedSession, session.isTFT,
                    !isRecording, !recorder.isRecording {
                     await recorder.startRecording()
                     handleRecorderStateChange(isRecording: recorder.isRecording, startedAt: recorder.startedAt)
@@ -346,15 +346,18 @@ final class AppState: ObservableObject {
 
     private func attachPlacementIfAvailable(client: LCUClient) async {
         guard let store = sidecarStore, let latest = recordings.first else { return }
-        guard let maybeStats = try? await client.tftEndOfGameStats(),
-              let stats = maybeStats ?? nil,
-              let placement = stats.normalizedPlacement else {
+        var fetchedStats: TFTEoGStats?
+        do {
+            fetchedStats = try await client.tftEndOfGameStats()
+        } catch {
             return
         }
-        if let updated = try? store.update(matchID: latest.matchId, { sidecar in
+        guard let stats = fetchedStats, let placement = stats.normalizedPlacement else {
+            return
+        }
+        if (try? store.update(matchID: latest.matchId, { sidecar in
             sidecar.placement = placement
-        }) {
-            _ = updated
+        })) != nil {
             reloadRecordings()
         }
     }

@@ -199,7 +199,7 @@ public struct RiotMatchClient: Sendable {
             ]
         )
         guard response.isSuccess else {
-            let retryAfter = (response.headers["Retry-After"] ?? response.headers["retry-after"]).flatMap(Int.init)
+            let retryAfter = (response.headers["Retry-After"] ?? response.headers["retry-after"]).flatMap { Int($0) }
             throw RiotAPIError.httpStatus(response.statusCode, retryAfter: retryAfter)
         }
         return response.body

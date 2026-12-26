@@ -1,5 +1,6 @@
 import Carbon
 import Foundation
+import TFTHelperCore
 
 private func tfTHotKeyCallback(
     _ nextHandler: EventHandlerCallRef?,
@@ -51,7 +52,7 @@ final class GlobalHotkey {
             &eventHandlerRef
         )
         guard installStatus == noErr else {
-            UnregisterEventHotKey(hotKeyRef)
+            _ = UnregisterEventHotKey(hotKeyRef)
             self.hotKeyRef = nil
             return nil
         }
@@ -60,10 +61,10 @@ final class GlobalHotkey {
 
     deinit {
         if let hotKeyRef {
-            UnregisterEventHotKey(hotKeyRef)
+            _ = UnregisterEventHotKey(hotKeyRef)
         }
         if let eventHandlerRef {
-            RemoveEventHandler(eventHandlerRef)
+            _ = RemoveEventHandler(eventHandlerRef)
         }
     }
 }

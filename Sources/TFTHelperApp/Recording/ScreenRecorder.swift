@@ -4,6 +4,7 @@ import CoreMedia
 import CoreVideo
 import Foundation
 import ScreenCaptureKit
+import TFTHelperCore
 
 /// Records only the TFT window with ScreenCaptureKit into a hardware HEVC
 /// 1080p/30fps MP4 and writes a paired Sidecar JSON.
@@ -47,13 +48,13 @@ final class ScreenRecorder: NSObject, ObservableObject, SCStreamOutput, SCStream
         do {
             let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
             guard let window = tftWindow(in: content.windows) else {
-                await setError("TFT window not found. Start a windowed TFT game first.")
+                setError("TFT window not found. Start a windowed TFT game first.")
                 return
             }
 
             let startDate = Date()
             let matchID = makeMatchID(for: startDate)
-            var sidecar = Sidecar(matchId: matchID, startedAt: startDate)
+            let sidecar = Sidecar(matchId: matchID, startedAt: startDate)
             let store = sidecarStore ?? (try? SidecarStore(directoryURL: directoryURL))
             if let store {
                 try store.write(sidecar)
@@ -136,7 +137,7 @@ final class ScreenRecorder: NSObject, ObservableObject, SCStreamOutput, SCStream
             onRecordingStateChanged?(true, startDate)
         } catch {
             cleanupFailedStart()
-            await setError(error.localizedDescription)
+            setError(error.localizedDescription)
         }
     }
 
@@ -146,10 +147,12 @@ final class ScreenRecorder: NSObject, ObservableObject, SCStreamOutput, SCStream
         let stoppedStream = stream
         stream = nil
 
-        do {
-            try await stoppedStream?.stopCapture()
-        } catch {
-            // Capture may already have stopped (e.g. game client closed); still finalize the file.
+        if let stoppedStream {
+            do {
+                try await stoppedStream.stopCapture()
+            } catch {
+                // Capture may already have stopped (e.g. game client closed); still finalize the file.
+            }
         }
 
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
@@ -189,7 +192,7 @@ final class ScreenRecorder: NSObject, ObservableObject, SCStreamOutput, SCStream
         chapterAdaptor = nil
         sessionStarted = false
 
-        try? retentionManager?.enforceLimit()
+        _ = try? retentionManager?.enforceLimit()
 
         isRecording = false
         startedAt = nil
@@ -207,14 +210,22 @@ final class ScreenRecorder: NSObject, ObservableObject, SCStreamOutput, SCStream
         }
         let timestamp = max(0, Date().timeIntervalSince(startDate))
         let trimmedLabel = label?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let displayLabel = (trimmedLabel?.isEmpty == false) ? trimmedLabel : "Stamp"
+        let storedLabel: String?
+        let chapterLabel: String
+        if let trimmedLabel, !trimmedLabel.isEmpty {
+            storedLabel = trimmedLabel
+            chapterLabel = trimmedLabel
+        } else {
+            storedLabel = nil
+            chapterLabel = "Stamp"
+        }
 
         if let store = sidecarStore {
             do {
                 var sidecar = try store.load(matchID: matchID)
                     ?? activeSidecar
                     ?? Sidecar(matchId: matchID, startedAt: startDate)
-                sidecar.stamps.append(Stamp(timestampSeconds: timestamp, label: trimmedLabel?.isEmpty == false ? trimmedLabel : nil))
+                sidecar.stamps.append(Stamp(timestampSeconds: timestamp, label: storedLabel))
                 try store.write(sidecar)
                 activeSidecar = sidecar
             } catch {
@@ -233,7 +244,7 @@ final class ScreenRecorder: NSObject, ObservableObject, SCStreamOutput, SCStream
             }
             let item = AVMutableMetadataItem()
             item.identifier = AVMetadataIdentifier(rawValue: "mdta/com.apple.quicktime.chapter")
-            item.value = (displayLabel ?? "Stamp") as NSString
+            item.value = chapterLabel as NSString
             item.dataType = kCMMetadataBaseDataType_UTF8 as String
             item.extendedLanguageTag = "und"
             let start = CMTime(seconds: timestamp, preferredTimescale: 600)
@@ -242,7 +253,7 @@ final class ScreenRecorder: NSObject, ObservableObject, SCStreamOutput, SCStream
                 items: [item],
                 timeRange: CMTimeRange(start: start, duration: duration)
             )
-            chapterAdaptor.append(group)
+            _ = chapterAdaptor.append(group)
         }
     }
 
@@ -274,7 +285,7 @@ final class ScreenRecorder: NSObject, ObservableObject, SCStreamOutput, SCStream
         guard videoInput.isReadyForMoreMediaData else { return }
         let pts = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
         let relativePTS = CMTimeSubtract(pts, sessionStartPTS)
-        pixelBufferAdaptor.append(pixelBuffer, withPresentationTime: relativePTS)
+        _ = pixelBufferAdaptor.append(pixelBuffer, withPresentationTime: relativePTS)
     }
 
     func stream(_ stream: SCStream, didStopWithError error: Error) {
@@ -341,7 +352,6 @@ final class ScreenRecorder: NSObject, ObservableObject, SCStreamOutput, SCStream
         let status = CMMetadataFormatDescriptionCreateWithMetadataSpecifications(
             allocator: kCFAllocatorDefault,
             metadataType: kCMMetadataFormatType_Boxed,
-            extensions: nil,
             metadataSpecifications: [specification] as CFArray,
             formatDescriptionOut: &formatDescription
         )
@@ -373,7 +383,7 @@ final class ScreenRecorder: NSObject, ObservableObject, SCStreamOutput, SCStream
         activeSidecar = nil
     }
 
-    private func setError(_ message: String) async {
+    private func setError(_ message: String) {
         lastError = message
     }
 }

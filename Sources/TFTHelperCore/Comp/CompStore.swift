@@ -226,18 +226,20 @@ public enum TeamCode {
                 if let string = value as? String {
                     rawIDs.append(string)
                 } else if let dict = value as? [String: Any] {
-                    if let id = dict["championId"] as? String ?? dict["id"] as? String {
+                    if let id = (dict["championId"] as? String) ?? (dict["id"] as? String) {
                         rawIDs.append(id)
                     }
                 }
             }
         } else if let dict = object as? [String: Any] {
-            if let array = dict["champions"] as? [Any] ?? dict["units"] as? [Any] ?? dict["championIds"] as? [Any] {
+            if let array = (dict["champions"] as? [Any])
+                ?? (dict["units"] as? [Any])
+                ?? (dict["championIds"] as? [Any]) {
                 for value in array {
                     if let string = value as? String {
                         rawIDs.append(string)
                     } else if let unit = value as? [String: Any],
-                              let id = unit["championId"] as? String ?? unit["id"] as? String {
+                              let id = (unit["championId"] as? String) ?? (unit["id"] as? String) {
                         rawIDs.append(id)
                     }
                 }

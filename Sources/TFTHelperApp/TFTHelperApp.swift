@@ -1,7 +1,9 @@
 import AppKit
 import SwiftUI
+import TFTHelperCore
 
 @main
+@MainActor
 struct TFTHelperApp: App {
     @StateObject private var appState = AppState()
 

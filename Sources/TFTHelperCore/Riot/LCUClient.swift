@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 // MARK: - Transport
 
@@ -71,6 +74,7 @@ public final class URLSessionTransport: HTTPTransport, @unchecked Sendable {
 }
 
 private final class LocalTrustDelegate: NSObject, URLSessionDelegate {
+#if canImport(Darwin)
     func urlSession(
         _ session: URLSession,
         didReceive challenge: URLAuthenticationChallenge,
@@ -85,6 +89,7 @@ private final class LocalTrustDelegate: NSObject, URLSessionDelegate {
             completionHandler(.performDefaultHandling, nil)
         }
     }
+#endif
 }
 
 // MARK: - Lockfile
@@ -118,6 +123,7 @@ public struct Lockfile: Equatable, Sendable {
         guard parts.count == 5,
               let pid = Int(parts[1]),
               let port = Int(parts[2]),
+              port > 0,
               !parts[3].isEmpty else {
             return nil
         }
@@ -258,26 +264,90 @@ public struct LCUSession: Codable, Equatable, Sendable {
         )
     }
 
-    public init(from decoder: Decoder) throws {
-        if let data = try? decoder.singleValueContainer().decode(Data.self),
-           let parsed = try? LCUSession.parse(data) {
-            self = parsed ?? LCUSession()
-            return
-        }
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.gameId = try container.decodeIfPresent(Int64.self, forKey: .gameId)
-        self.gameMode = try container.decodeIfPresent(String.self, forKey: .gameMode)
-        self.queueId = try container.decodeIfPresent(Int.self, forKey: .queueId)
-        self.queueName = try container.decodeIfPresent(String.self, forKey: .queueName)
-        self.queueGameMode = try container.decodeIfPresent(String.self, forKey: .queueGameMode)
-    }
-
     private enum CodingKeys: String, CodingKey {
         case gameId
         case gameMode
         case queueId
         case queueName
         case queueGameMode
+        case gameData
+    }
+
+    private enum GameDataKeys: String, CodingKey {
+        case gameId
+        case gameMode
+        case queue
+    }
+
+    private enum QueueKeys: String, CodingKey {
+        case id
+        case name
+        case gameMode
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        if let gameData = try? container.nestedContainer(keyedBy: GameDataKeys.self, forKey: .gameData) {
+            self.gameId = Self.decodeInt64(gameData, key: .gameId)
+            self.gameMode = Self.decodeString(gameData, key: .gameMode)
+            if let queue = try? gameData.nestedContainer(keyedBy: QueueKeys.self, forKey: .queue) {
+                self.queueId = Self.decodeInt(queue, key: .id)
+                self.queueName = Self.decodeString(queue, key: .name)
+                self.queueGameMode = Self.decodeString(queue, key: .gameMode)
+            } else {
+                self.queueId = nil
+                self.queueName = nil
+                self.queueGameMode = nil
+            }
+        } else {
+            self.gameId = Self.decodeInt64(container, key: .gameId)
+            self.gameMode = Self.decodeString(container, key: .gameMode)
+            self.queueId = Self.decodeInt(container, key: .queueId)
+            self.queueName = Self.decodeString(container, key: .queueName)
+            self.queueGameMode = Self.decodeString(container, key: .queueGameMode)
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(gameId, forKey: .gameId)
+        try container.encodeIfPresent(gameMode, forKey: .gameMode)
+        try container.encodeIfPresent(queueId, forKey: .queueId)
+        try container.encodeIfPresent(queueName, forKey: .queueName)
+        try container.encodeIfPresent(queueGameMode, forKey: .queueGameMode)
+    }
+
+    private static func decodeInt64<K: CodingKey>(
+        _ container: KeyedDecodingContainer<K>,
+        key: K
+    ) -> Int64? {
+        if let value = try? container.decode(Int64.self, forKey: key) {
+            return value
+        }
+        if let string = try? container.decode(String.self, forKey: key) {
+            return Int64(string)
+        }
+        return nil
+    }
+
+    private static func decodeInt<K: CodingKey>(
+        _ container: KeyedDecodingContainer<K>,
+        key: K
+    ) -> Int? {
+        if let value = try? container.decode(Int.self, forKey: key) {
+            return value
+        }
+        if let string = try? container.decode(String.self, forKey: key) {
+            return Int(string)
+        }
+        return nil
+    }
+
+    private static func decodeString<K: CodingKey>(
+        _ container: KeyedDecodingContainer<K>,
+        key: K
+    ) -> String? {
+        try? container.decode(String.self, forKey: key)
     }
 }
 
@@ -348,7 +418,7 @@ public struct TFTEoGStats: Codable, Equatable, Sendable {
         }
 
         if let dictionary = object as? [String: Any] {
-            if let statsArray = dictionary["stats"] as? [[String: Any]] ?? dictionary["playerStats"] as? [[String: Any]] {
+            if let statsArray = (dictionary["stats"] as? [[String: Any]]) ?? (dictionary["playerStats"] as? [[String: Any]]) {
                 let matching = statsArray.filter { entry in
                     guard let puuid else { return true }
                     return (entry["puuid"] as? String) == puuid
@@ -357,7 +427,7 @@ public struct TFTEoGStats: Codable, Equatable, Sendable {
                     return parsed
                 }
             }
-            if let nested = dictionary["eogStats"] as? [String: Any] ?? dictionary["tftEoGStats"] as? [String: Any],
+            if let nested = (dictionary["eogStats"] as? [String: Any]) ?? (dictionary["tftEoGStats"] as? [String: Any]),
                let parsed = parseEntry(nested) {
                 return parsed
             }

@@ -1,6 +1,7 @@
 import SwiftUI
+import TFTHelperCore
 
-enum MainTab: String, CaseIterable, Identifiable {
+enum MainTab: String, CaseIterable, Identifiable, Hashable {
     case recordings = "Recordings"
     case compItems = "Comp & Items"
     case flex = "Flex"

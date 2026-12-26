@@ -1,4 +1,5 @@
 import SwiftUI
+import TFTHelperCore
 
 struct SlotKey: Hashable {
     let boardRank: Int

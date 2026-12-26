@@ -47,7 +47,7 @@ final class FlexSolverTests: XCTestCase {
 
     func testLeonaIsDoubleTraitSubstituteWithMundoAndKSante() {
         let plan = MatchPlan(
-            collabUnits: ["DA_Ahri"],
+            collabUnits: ["Ahri"],
             level: 3,
             heldUnits: ["DA_DrMundo19", "DA_KSante19"]
         )
@@ -84,7 +84,7 @@ final class FlexSolverTests: XCTestCase {
     func testPresetsAreDeterministicAndReturnMultipleBoards() {
         let collab: Set<String> = [
             "DA_Leona19",
-            "DA_Ahri",
+            "DA_19_Ahri",
             "DA_Kaisa19",
             "DA_Evelynn19",
             "DA_AkaliKDA19"
@@ -106,7 +106,7 @@ final class FlexSolverTests: XCTestCase {
 
     func testCollabBreakpointActivatesAtThree() {
         let plan = MatchPlan(
-            collabUnits: ["DA_Ahri", "DA_Ashe", "DA_Annie"],
+            collabUnits: ["Ahri", "Ashe", "Annie"],
             level: 3
         )
         let result = FlexSolver(setData: setData).solve(plan: plan, preset: .collabTraitMax, maxBoards: 3)
@@ -121,7 +121,7 @@ final class FlexSolverTests: XCTestCase {
 
     func testEmblemsAddBreakpointCounts() {
         let plan = MatchPlan(
-            collabUnits: ["DA_Leona19", "DA_Ahri"],
+            collabUnits: ["Leona", "Ahri"],
             level: 2,
             emblems: ["K/DA": 1]
         )
@@ -135,7 +135,7 @@ final class FlexSolverTests: XCTestCase {
     }
 
     func testSonaAutoIncludedAtLevelTenWithCollab() {
-        let collab: Set<String> = ["DA_Ahri", "DA_Ashe", "DA_Annie"]
+        let collab: Set<String> = ["Ahri", "Ashe", "Annie"]
         let solver = FlexSolver(setData: setData)
 
         let levelEight = solver.solve(plan: MatchPlan(collabUnits: collab, level: 8), maxBoards: 3)

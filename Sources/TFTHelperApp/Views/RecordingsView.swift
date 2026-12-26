@@ -1,5 +1,7 @@
 import AppKit
+import Foundation
 import SwiftUI
+import TFTHelperCore
 
 struct RecordingsView: View {
     @EnvironmentObject private var appState: AppState

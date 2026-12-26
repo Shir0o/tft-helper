@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Public models
 
-public enum FlexPreset: String, CaseIterable, Codable, Identifiable, Sendable {
+public enum FlexPreset: String, CaseIterable, Codable, Identifiable, Hashable, Sendable {
     case collabTraitMax
     case highCostFlex
     case balanced
@@ -247,7 +247,6 @@ private struct ScoreWeights {
 private struct Evaluation {
     let score: Double
     let counts: [String: Int]
-    let activeTraits: [ActiveTrait]
 }
 
 private struct BeamState {
@@ -270,6 +269,7 @@ private struct SolverContext {
     private let emblemCounts: [String: Int]
     private let effectiveTraits: [String: [String]]
     private let weights: ScoreWeights
+    private let traitOrder: [String]
 
     init(setData: SetData, plan: MatchPlan, preset: FlexPreset) {
         self.setData = setData
@@ -344,6 +344,7 @@ private struct SolverContext {
         }
         self.effectiveTraits = traitsByChampion
         self.weights = ScoreWeights.forPreset(preset)
+        self.traitOrder = traits.keys.sorted()
     }
 
     func findTopBoards(maxBoards: Int) -> [BeamState] {
@@ -354,7 +355,7 @@ private struct SolverContext {
             return [BeamState(ids: seedIDs, evaluation: evaluation)]
         }
 
-        let beamWidth = 64
+        let beamWidth = 24
         var beam: [BeamState] = [BeamState(ids: seedIDs, evaluation: evaluate(seedIDs))]
         let steps = slots - seedIDs.count
 
@@ -436,17 +437,20 @@ private struct SolverContext {
                 counts[trait, default: 0] += 1
             }
         }
+        return evaluate(counts: counts, ids: ids)
+    }
 
+    private func evaluate(counts: [String: Int], ids: [String]) -> Evaluation {
         var activeScore = 0.0
         var collabBonus = 0.0
         var waste = 0.0
-        var activeTraits: [ActiveTrait] = []
 
-        for (name, count) in counts where count > 0 {
+        for name in traitOrder {
+            let count = counts[name] ?? 0
+            guard count > 0 else { continue }
             let trait = traitByName[name]
             let breakpoints = trait?.breakpoints ?? []
             let active = breakpoints.last(where: { $0 <= count })
-            let next = breakpoints.first(where: { $0 > count })
             if let active {
                 let tierIndex = breakpoints.firstIndex(of: active) ?? 0
                 activeScore += Double(tierIndex + 1) * 2.0 + Double(active) * 0.25
@@ -460,15 +464,6 @@ private struct SolverContext {
             }
             let wastedPips = max(0, count - (active ?? 0))
             waste += Double(wastedPips)
-            activeTraits.append(
-                ActiveTrait(
-                    name: name,
-                    count: count,
-                    activeBreakpoint: active,
-                    nextBreakpoint: next,
-                    isActive: active != nil
-                )
-            )
         }
 
         var costSum = 0.0
@@ -488,6 +483,28 @@ private struct SolverContext {
             + (heldCount * 1.5) * weights.held
             - waste * weights.waste
 
+        return Evaluation(score: score, counts: counts)
+    }
+
+    private func activeTraits(from counts: [String: Int]) -> [ActiveTrait] {
+        var activeTraits: [ActiveTrait] = []
+        for name in counts.keys.sorted() {
+            let count = counts[name] ?? 0
+            guard count > 0 else { continue }
+            let trait = traitByName[name]
+            let breakpoints = trait?.breakpoints ?? []
+            let active = breakpoints.last(where: { $0 <= count })
+            let next = breakpoints.first(where: { $0 > count })
+            activeTraits.append(
+                ActiveTrait(
+                    name: name,
+                    count: count,
+                    activeBreakpoint: active,
+                    nextBreakpoint: next,
+                    isActive: active != nil
+                )
+            )
+        }
         activeTraits.sort { lhs, rhs in
             if lhs.isActive != rhs.isActive {
                 return lhs.isActive && !rhs.isActive
@@ -497,12 +514,7 @@ private struct SolverContext {
             }
             return lhs.name < rhs.name
         }
-
-        return Evaluation(
-            score: score,
-            counts: counts,
-            activeTraits: activeTraits
-        )
+        return activeTraits
     }
 
     func makeBoard(from state: BeamState, rank: Int) -> FlexBoard {
@@ -553,14 +565,14 @@ private struct SolverContext {
                 }
                 return lhs.substitute.champion.id < rhs.substitute.champion.id
             }
-            let best = rankedSubstitutes.prefix(5).map(\.substitute)
+            let best = rankedSubstitutes.prefix(5).map { $0.substitute }
             return FlexSlot(index: index, champion: champion, bestSubstitutes: best)
         }
 
         return FlexBoard(
             rank: rank,
             champions: champions,
-            activeTraits: before.activeTraits,
+            activeTraits: activeTraits(from: before.counts),
             score: before.score,
             slots: slots
         )

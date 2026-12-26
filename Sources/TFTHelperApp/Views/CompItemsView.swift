@@ -1,4 +1,5 @@
 import SwiftUI
+import TFTHelperCore
 
 struct CompItemsView: View {
     @EnvironmentObject private var appState: AppState
