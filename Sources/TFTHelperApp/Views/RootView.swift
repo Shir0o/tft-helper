@@ -65,7 +65,7 @@ private struct ErrorNotice: View {
                 symbol: "exclamationmark.triangle.fill",
                 title: message,
                 tint: palette.error,
-                actionTitle: model.needsScreenPermission ? "打開系統設定" : nil,
+                actionTitle: message == RecordingController.permissionMessage ? "打開系統設定" : nil,
                 action: { model.controller.openScreenRecordingSettings() },
                 dismiss: { model.dismissError() }
             )
@@ -76,7 +76,10 @@ private struct ErrorNotice: View {
 
     /// The recordings tab already has its own permission notice.
     private var visibleMessage: String? {
-        if model.needsScreenPermission && model.selectedTab == .recordings { return nil }
+        if model.errorMessage == RecordingController.permissionMessage,
+           model.needsScreenPermission, model.selectedTab == .recordings {
+            return nil
+        }
         return model.errorMessage
     }
 }

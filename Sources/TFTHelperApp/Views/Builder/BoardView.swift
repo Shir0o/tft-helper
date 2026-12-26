@@ -80,8 +80,8 @@ struct BoardView: View {
             .onEnded { value in
                 guard let id else { return }
                 let width = geometry.hexWidth(fitting: boardWidth)
-                guard let index = geometry.index(at: value.location, hexWidth: width) else { return }
-                store.move(id, to: HexPosition.all[index])
+                let index = geometry.index(at: value.location, hexWidth: width)
+                store.drop(id, on: index.map { HexPosition.all[$0] })
             }
     }
 

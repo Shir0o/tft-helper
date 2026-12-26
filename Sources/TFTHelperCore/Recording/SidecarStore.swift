@@ -70,6 +70,9 @@ public struct RiotMatchSummary: Codable, Hashable, Sendable {
 
 public struct Sidecar: Codable, Identifiable, Hashable, Sendable {
     public let matchId: String
+    /// Shared by the files of one game, when an interruption split it. Nil in
+    /// older files and for recordings made without the game running.
+    public let gameId: String?
     public var startedAt: Date
     public var endedAt: Date?
     public var durationSeconds: Double
@@ -86,6 +89,7 @@ public struct Sidecar: Codable, Identifiable, Hashable, Sendable {
 
     public init(
         matchId: String,
+        gameId: String? = nil,
         startedAt: Date = Date(),
         endedAt: Date? = nil,
         durationSeconds: Double = 0,
@@ -95,6 +99,7 @@ public struct Sidecar: Codable, Identifiable, Hashable, Sendable {
         starred: Bool = false
     ) {
         self.matchId = matchId
+        self.gameId = gameId
         self.startedAt = startedAt
         self.endedAt = endedAt
         self.durationSeconds = durationSeconds
@@ -106,6 +111,7 @@ public struct Sidecar: Codable, Identifiable, Hashable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case matchId
+        case gameId
         case startedAt
         case endedAt
         case durationSeconds
@@ -118,6 +124,7 @@ public struct Sidecar: Codable, Identifiable, Hashable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.matchId = try container.decode(String.self, forKey: .matchId)
+        self.gameId = try container.decodeIfPresent(String.self, forKey: .gameId)
         self.startedAt = try container.decode(Date.self, forKey: .startedAt)
         self.endedAt = try container.decodeIfPresent(Date.self, forKey: .endedAt)
         self.durationSeconds = try container.decodeIfPresent(Double.self, forKey: .durationSeconds) ?? 0
@@ -310,19 +317,19 @@ public final class RetentionManager {
     /// the `.mp4` of the same name. Any other file in the folder is neither
     /// counted nor touched, because it can't be told apart from a file the user
     /// put there. Never deleted: starred recordings, `protectedMatchIDs` (the
-    /// active recording), and the newest recording, which would otherwise be
-    /// lost as soon as it ends once starred recordings fill the cap.
+    /// active recording), and the newest game, which would otherwise be lost as
+    /// soon as it ends once starred recordings fill the cap.
     @discardableResult
     public func enforceLimit(protecting protectedMatchIDs: Set<String> = []) throws -> [URL] {
         guard fileManager.fileExists(atPath: directoryURL.path) else { return [] }
         let entries = try recordingEntries()
+        let excess = Set(Self.excess(
+            in: entries.map(\.sidecar), limit: maxGames, protecting: protectedMatchIDs
+        ).map(\.matchId))
 
         var deleted: [URL] = []
         var firstError: Error?
-        var remainingCount = entries.count
-        for entry in entries.dropLast() {
-            guard remainingCount > maxGames else { break }
-            guard !entry.sidecar.starred, !protectedMatchIDs.contains(entry.sidecar.matchId) else { continue }
+        for entry in entries where excess.contains(entry.sidecar.matchId) {
             do {
                 // Video first: if removing it fails, the sidecar stays and the
                 // recording is still listed and can be removed later.
@@ -330,7 +337,6 @@ public final class RetentionManager {
                     try fileManager.removeItem(at: url)
                     deleted.append(url)
                 }
-                remainingCount -= 1
             } catch {
                 // One locked file must not stop the rest from being pruned.
                 firstError = firstError ?? error
@@ -338,6 +344,22 @@ public final class RetentionManager {
         }
         if let firstError { throw firstError }
         return deleted
+    }
+
+    /// The recordings to delete so that at most `limit` games remain, oldest
+    /// first. The files of one game count once and are kept or deleted together.
+    public static func excess(
+        in recordings: [Sidecar],
+        limit: Int,
+        protecting protectedMatchIDs: Set<String> = []
+    ) -> [Sidecar] {
+        let games = Dictionary(grouping: recordings) { $0.gameId ?? $0.matchId }.values
+            .map { files in files.sorted { ($0.startedAt, $0.matchId) < ($1.startedAt, $1.matchId) } }
+            .sorted { ($0[0].startedAt, $0[0].matchId) < ($1[0].startedAt, $1[0].matchId) }
+        let removable = games.dropLast().filter { files in
+            !files.contains { $0.starred || protectedMatchIDs.contains($0.matchId) }
+        }
+        return removable.prefix(max(0, games.count - max(1, limit))).flatMap { $0 }
     }
 
     /// Alias used by UI/tests.

@@ -250,6 +250,25 @@ final class SidecarStoreTests: XCTestCase {
         XCTAssertNotNil(try store.load(matchID: "rec-1"))
     }
 
+    func testFilesOfOneGameCountOnceAndGoTogether() throws {
+        func file(_ id: String, game: String?, hour: Double, starred: Bool = false) -> Sidecar {
+            Sidecar(matchId: id, gameId: game, startedAt: Date(timeIntervalSince1970: hour * 3600), starred: starred)
+        }
+        let files = [
+            file("a", game: nil, hour: 1),
+            file("b1", game: "b", hour: 2), file("b2", game: "b", hour: 3),
+            file("c1", game: "c", hour: 4), file("c2", game: "c", hour: 5), file("c3", game: "c", hour: 6)
+        ]
+        func excess(_ files: [Sidecar], _ limit: Int) -> [String] {
+            RetentionManager.excess(in: files, limit: limit).map(\.matchId)
+        }
+        XCTAssertEqual(excess(files, 3), [])
+        XCTAssertEqual(excess(files, 2), ["a"])
+        XCTAssertEqual(excess(files, 1), ["a", "b1", "b2"])
+        let starred = files + [file("b3", game: "b", hour: 3.5, starred: true)]
+        XCTAssertEqual(excess(starred, 1), ["a"], "a star keeps the whole game")
+    }
+
     func testRetentionNeverDeletesProtectedOrNewestRecording() throws {
         let store = try writeRecordings(5, starred: [1, 2])
         let manager = try RetentionManager(directoryURL: tempDirectory, maxGames: 1)

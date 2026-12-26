@@ -24,6 +24,7 @@ final class BuilderStore {
     /// Champion picked up on the positioning board, waiting for a hex.
     private(set) var boardSelection: String?
 
+    @ObservationIgnored private var lastDragEnd = Date.distantPast
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let loader: () throws -> SetData
     @ObservationIgnored private var searchKeys: [String: String] = [:]
@@ -83,7 +84,10 @@ final class BuilderStore {
 
     /// Champions on the team whose star level feeds K/DA.
     var starCountedMembers: [TFTChampion] {
-        roster.filter { $0.traits.contains(SetData.starCountedTraitID) }
+        roster.filter {
+            $0.traits.contains(SetData.starCountedTraitID)
+                || ($0.id == Team.sonaID && team.sonaBand == SetData.starCountedTraitID)
+        }
     }
 
     var hasSona: Bool { team.contains(Team.sonaID) }
@@ -222,12 +226,20 @@ final class BuilderStore {
 
     /// A click on a hex: pick up, put down, move, or swap.
     func tapHex(_ hex: HexPosition, occupant: String?) {
+        // Letting go after a drag can also count as a click on the champion.
+        guard Date().timeIntervalSince(lastDragEnd) > 0.3 else { return }
         guard let selected = boardSelection else {
             boardSelection = occupant
             return
         }
         boardSelection = nil
         if selected != occupant { move(selected, to: hex) }
+    }
+
+    /// The end of a drag, on a hex or outside the board.
+    func drop(_ id: String, on hex: HexPosition?) {
+        lastDragEnd = Date()
+        if let hex { move(id, to: hex) } else { boardSelection = nil }
     }
 
     func move(_ id: String, to hex: HexPosition) {

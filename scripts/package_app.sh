@@ -103,15 +103,17 @@ if [ -z "$(find "$APP_DIR/Contents/Resources" -path '*.bundle/*' -name set19.jso
 fi
 
 if [ "$SKIP_ADHOC_SIGN" != "1" ]; then
+  # No hardened runtime here: with it, macOS refuses to load a framework whose
+  # signature has no team, and ad-hoc signatures never have one.
   SPARKLE="$APP_DIR/Contents/Frameworks/Sparkle.framework"
   if [ -f "$SPARKLE/Versions/B/Autoupdate" ]; then
-    codesign --force --options runtime --sign - "$SPARKLE/Versions/B/Autoupdate"
+    codesign --force --sign - "$SPARKLE/Versions/B/Autoupdate"
   fi
   if [ -d "$SPARKLE/Versions/B/Updater.app" ]; then
-    codesign --force --options runtime --sign - "$SPARKLE/Versions/B/Updater.app"
+    codesign --force --sign - "$SPARKLE/Versions/B/Updater.app"
   fi
-  codesign --force --options runtime --sign - "$SPARKLE"
-  codesign --force --options runtime --sign - "$APP_DIR"
+  codesign --force --sign - "$SPARKLE"
+  codesign --force --sign - "$APP_DIR"
   codesign --verify --deep --strict --verbose=2 "$APP_DIR"
 fi
 

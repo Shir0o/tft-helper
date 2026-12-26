@@ -120,10 +120,9 @@ final class AppModel {
 
     /// How many recordings `setRetentionLimit(limit)` would delete now.
     func deletions(ifLimitedTo limit: Int) -> Int {
-        // The recording in progress is not in the list but counts as one.
-        let total = recordings.count + (Self.isActive(phase) ? 1 : 0)
-        let unstarred = recordings.filter { !$0.starred }.count
-        return min(max(0, total - limit), unstarred)
+        // The recording in progress is not in the list but counts as a game.
+        let current = Self.isActive(phase) ? [Sidecar(matchId: "current")] : []
+        return RetentionManager.excess(in: recordings + current, limit: limit).count
     }
 
     // MARK: - Changing

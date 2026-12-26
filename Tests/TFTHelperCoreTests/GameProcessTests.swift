@@ -60,7 +60,7 @@ final class GameProcessTests: XCTestCase {
         XCTAssertNil(CaptureWindow.gameWindow(in: windows, gameProcessIDs: []))
     }
 
-    func testFallbackPrefersTheGameOverTheLobbyAndBrowserTabs() {
+    func testFallbackPrefersTheGameAndIgnoresBrowserTabs() {
         let browser = CaptureWindow(
             id: 1, processID: 1, title: "Teamfight Tactics guide", appName: "Safari",
             bundleID: "com.apple.Safari", width: 2000, height: 1400
@@ -76,8 +76,7 @@ final class GameProcessTests: XCTestCase {
         let unrelated = CaptureWindow(id: 4, processID: 4, title: "Notes", appName: "Notes", width: 900, height: 900)
         XCTAssertEqual(CaptureWindow.fallbackWindow(in: [unrelated, browser, lobby, game])?.id, 3)
         XCTAssertEqual(CaptureWindow.fallbackWindow(in: [unrelated, browser, lobby])?.id, 2)
-        XCTAssertEqual(CaptureWindow.fallbackWindow(in: [unrelated, browser])?.id, 1)
-        XCTAssertNil(CaptureWindow.fallbackWindow(in: [unrelated]))
+        XCTAssertNil(CaptureWindow.fallbackWindow(in: [unrelated, browser]))
     }
 
     func testWindowIsUnchangedOnlyWithSameSize() {

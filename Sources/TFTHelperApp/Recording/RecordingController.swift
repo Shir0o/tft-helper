@@ -66,9 +66,12 @@ final class RecordingController: ObservableObject {
 
     private static let autoRecordKey = "autoRecord"
     private static let retentionKey = "retentionLimit"
+    static let permissionMessage = "需要「螢幕錄製」權限才能錄影。請在「系統設定」>「隱私權與安全性」中允許 TFT Helper，然後重新開啟 App。"
     private static let diskFullMessage = "磁碟空間不足，錄影已停止。請清出空間後再錄影。"
     private static let windowTimeout: TimeInterval = 90
     private static let windowRetrySeconds = 2.0
+    /// Between tries after `windowTimeout`, for as long as the game runs.
+    private static let slowRetrySeconds = 15.0
     private static let maxRestartsPerGame = 5
     /// Seconds without a new frame before checking what happened to the window.
     private static let stallSeconds = 10.0
@@ -89,6 +92,8 @@ final class RecordingController: ObservableObject {
     /// recording keeps failing.
     private var isPausedForGame = false
     private var restartsThisGame = 0
+    /// Ties together the files of the game that is running.
+    private var gameID: String?
     private var didRequestPermission = false
     /// Host time of a wake from sleep after which no frame has arrived yet.
     private var wokeAt: CMTime?
@@ -164,6 +169,7 @@ final class RecordingController: ObservableObject {
     private func gameLaunched(_ processID: pid_t) {
         guard gameProcessIDs.insert(processID).inserted else { return }
         gameRunning = true
+        gameID = UUID().uuidString
         isPausedForGame = false
         restartsThisGame = 0
         switchToGameIfNeeded()
@@ -178,6 +184,7 @@ final class RecordingController: ObservableObject {
             stop(.gameEnded)
         }
         if wasGame, !gameRunning {
+            gameID = nil
             isPausedForGame = false
             if phase == .waitingForWindow {
                 startTask?.cancel()
@@ -212,9 +219,10 @@ final class RecordingController: ObservableObject {
     }
 
     /// A recording of some other window (such as the lobby, started by hand)
-    /// gives way once the game itself opens.
+    /// gives way once the game itself opens. Also with automatic recording
+    /// off: the user asked for a recording and wants the game, not the lobby.
     private func switchToGameIfNeeded() {
-        guard autoRecord, gameRunning, phase == .recording, let active, !active.target.isGame else { return }
+        guard gameRunning, phase == .recording, let active, !active.target.isGame else { return }
         stop(.switchingToGame)
     }
 
@@ -233,17 +241,21 @@ final class RecordingController: ObservableObject {
         // The game's window opens a while after its process. Without a game
         // process there is nothing to wait for.
         let waitsForGame = gameRunning
-        let deadline = Date().addingTimeInterval(waitsForGame ? Self.windowTimeout : 0)
+        // Uptime stops while the Mac sleeps, so sleep doesn't use up the wait.
+        let deadline = ProcessInfo.processInfo.systemUptime + (waitsForGame ? Self.windowTimeout : 0)
         var lastSeen: CaptureWindow?
         var failure: Error?
         var started: ActiveRecording?
+        var hasWarned = false
 
         while !Task.isCancelled {
-            let isLastTry = Date() >= deadline
+            let isLate = ProcessInfo.processInfo.systemUptime >= deadline
+            var isUnconfirmed = false
             do {
                 let target = try await CaptureTarget.find(
                     gameProcessIDs: gameProcessIDs,
-                    allowFallback: !automatic && (!waitsForGame || isLastTry)
+                    // Once the game itself is known, no other window will do.
+                    allowFallback: !automatic && gameProcessIDs.isEmpty
                 )
                 // A window that is still opening can change size, and the
                 // video's size is fixed at the start. So an automatic start
@@ -253,12 +265,21 @@ final class RecordingController: ObservableObject {
                     break
                 }
                 lastSeen = target?.info
+                isUnconfirmed = target != nil
+                failure = nil
             } catch {
                 failure = error
-                if Self.isPermissionError(error) { break }
+                if Self.isPermissionError(error) || Self.isDiskFull(error) { break }
             }
-            if isLastTry { break }
-            try? await Task.sleep(nanoseconds: UInt64(Self.windowRetrySeconds * 1_000_000_000))
+            // An automatic start keeps trying until the game quits or the user
+            // cancels: the window may be minimised or on its way back.
+            if isLate, !automatic { break }
+            if isLate, !hasWarned {
+                hasWarned = true
+                errorMessage = "還沒收到遊戲畫面，會繼續嘗試。請確認遊戲視窗沒有縮到最小。"
+            }
+            let pause = isLate && !isUnconfirmed ? Self.slowRetrySeconds : Self.windowRetrySeconds
+            try? await Task.sleep(nanoseconds: UInt64(pause * 1_000_000_000))
         }
 
         startTask = nil
@@ -271,6 +292,7 @@ final class RecordingController: ObservableObject {
         }
         phase = .idle
         if Task.isCancelled {
+            errorMessage = nil
             // A new game may have opened while this was being cancelled.
             startAutomaticallyIfNeeded()
         } else if let failure, Self.isPermissionError(failure) {
@@ -288,13 +310,14 @@ final class RecordingController: ObservableObject {
 
     private func begin(_ target: CaptureTarget) async throws -> ActiveRecording {
         let matchID = Self.makeMatchID()
+        let gameID = gameID
         // Also makes the folder.
         let videoURL = try await library.run { $0.videoURL(forMatchID: matchID) }
         let recorder = ScreenRecorder(target: target, videoURL: videoURL)
         let firstFrameTime = try await recorder.start()
         // Wall-clock time of the first frame, not of the click.
         let age = max(0, CMTimeSubtract(ScreenRecorder.now, firstFrameTime).seconds)
-        let sidecar = Sidecar(matchId: matchID, startedAt: Date().addingTimeInterval(-age))
+        let sidecar = Sidecar(matchId: matchID, gameId: gameID, startedAt: Date().addingTimeInterval(-age))
         return ActiveRecording(
             recorder: recorder,
             target: target,
@@ -305,6 +328,7 @@ final class RecordingController: ObservableObject {
 
     private func didStart(_ recording: ActiveRecording) {
         active = recording
+        errorMessage = nil
         startedAt = recording.sidecar.startedAt
         elapsedSeconds = recording.seconds
         stampCount = 0
@@ -433,6 +457,7 @@ final class RecordingController: ObservableObject {
 
         let finalSidecar = sidecar
         let limit = retentionLimit
+        var isSaved = true
         do {
             let snapshot = try await library.run { store in
                 try store.write(finalSidecar)
@@ -444,6 +469,7 @@ final class RecordingController: ObservableObject {
             }
             show(snapshot, excluding: nil)
         } catch {
+            isSaved = false
             errorMessage = "錄影已停止，但無法儲存錄影資料。請檢查磁碟空間。"
         }
 
@@ -457,6 +483,8 @@ final class RecordingController: ObservableObject {
         elapsedSeconds = 0
         stampCount = 0
         phase = .idle
+        // Still list the video, with the data written while recording.
+        if !isSaved { reload() }
 
         afterStop(reason, completed: completed, error: outcome?.error)
     }
@@ -468,7 +496,11 @@ final class RecordingController: ObservableObject {
             } else if !completed {
                 errorMessage = "錄影檔沒有正常完成，可能只保存了一部分。"
             }
-            startAutomaticallyIfNeeded()
+            if case .switchingToGame = reason, gameRunning {
+                start(automatic: true)
+            } else {
+                startAutomaticallyIfNeeded()
+            }
             return
         }
 
@@ -527,7 +559,7 @@ final class RecordingController: ObservableObject {
 
     private func reportMissingPermission() {
         needsScreenPermission = true
-        errorMessage = "需要「螢幕錄製」權限才能錄影。請在「系統設定」>「隱私權與安全性」中允許 TFT Helper，然後重新開啟 App。"
+        errorMessage = Self.permissionMessage
     }
 
     func openScreenRecordingSettings() {

@@ -85,8 +85,8 @@ public struct CaptureWindow: Equatable, Sendable {
     }
 
     /// Name-based choice for a manual start when no game process was
-    /// recognised. The owning app outranks the title, so a browser tab about
-    /// TFT can't win over a real game window.
+    /// recognised. Goes by the owning app, never the title, so a browser tab
+    /// about TFT is never recorded.
     public static func fallbackWindow(in windows: [CaptureWindow]) -> CaptureWindow? {
         func rank(_ window: CaptureWindow) -> Int? {
             guard window.width > 200, window.height > 150 else { return nil }
@@ -96,10 +96,9 @@ public struct CaptureWindow: Equatable, Sendable {
             let isRiotApp = has(window.bundleID, "com.riotgames")
                 || has(window.appName, "League of Legends")
                 || has(window.appName, "Teamfight Tactics")
-            let titleMatches = has(window.title, "Teamfight Tactics") || has(window.title, "League of Legends")
             let isLobby = has(window.bundleID, "client") && !has(window.bundleID, "gameclient")
-            if isRiotApp { return isLobby ? 1 : 0 }
-            return titleMatches ? 2 : nil
+            guard isRiotApp else { return nil }
+            return isLobby ? 1 : 0
         }
         return windows
             .compactMap { window in rank(window).map { (rank: $0, window: window) } }
