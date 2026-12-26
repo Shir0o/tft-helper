@@ -137,6 +137,14 @@ public struct SetData: Codable, Sendable {
 
     /// Loads the bundled `set19.json` resource.
     public static func loadBundled() throws -> SetData {
+        if let resURL = Bundle.main.resourceURL?.appendingPathComponent("tft-helper_TFTHelperCore.bundle"),
+           let appBundle = Bundle(url: resURL),
+           let url = appBundle.url(forResource: "set19", withExtension: "json") {
+            return try load(from: url)
+        }
+        if let url = Bundle.main.url(forResource: "set19", withExtension: "json") {
+            return try load(from: url)
+        }
         guard let url = Bundle.module.url(forResource: "set19", withExtension: "json") else {
             throw SetDataError.resourceNotFound
         }

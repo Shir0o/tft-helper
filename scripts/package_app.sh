@@ -15,7 +15,6 @@ cp "$BIN_DIR/TFTHelperApp" "$APP_DIR/Contents/MacOS/TFTHelperApp"
 shopt -s nullglob
 for bundle in $BIN_DIR/*.bundle; do
   cp -R "$bundle" "$APP_DIR/Contents/Resources/"
-  cp -R "$bundle" "$APP_DIR/"
 done
 shopt -u nullglob
 
