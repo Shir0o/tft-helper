@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs><clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath></defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#24104f"/>
+  <g clip-path="url(#tile)">
+    <polygon points="236,100 404,100 700,690 330,690" fill="#ff5fa8" opacity=".62"/>
+    <polygon points="620,100 788,100 694,690 324,690" fill="#4fd8ff" opacity=".62"/>
+  </g>
+  <polygon points="512.0,565.0 728.5,627.5 728.5,752.5 512.0,815.0 295.5,752.5 295.5,627.5" transform="translate(0 52)" fill="#a87412" stroke="#a87412" stroke-width="28" stroke-linejoin="round"/>
+  <polygon points="512.0,565.0 728.5,627.5 728.5,752.5 512.0,815.0 295.5,752.5 295.5,627.5" fill="#ffd36b" stroke="#ffd36b" stroke-width="28" stroke-linejoin="round"/>
+</svg>

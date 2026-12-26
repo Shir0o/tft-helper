@@ -1,29 +1,21 @@
 # TFT Helper — Domain Glossary
 
-**Helper app** — A native macOS window that runs beside a windowed TFT client. Replaces the in-game planner. Never an overlay; never reads the game screen to make decisions.
+**Helper app** — A native macOS app that runs beside a windowed TFT client. Never an overlay; never reads the game screen to make decisions; never connects to the League client or Riot services.
 
-**Collab (合作)** — A TFT Set 19 trait whose holders are a random group of 5–6 champions, re-rolled every game. No emblems. Breakpoints at 3 and 5.
+**Recording** — A local capture of the game window using the hardware encoder, with **stamps**. The app's main feature.
 
-**Collab group** — The specific set of champions holding Collab in the current game. Entered by the player at game start.
+**Stamp (標記)** — A timestamped marker on a recording, dropped by hand with a button or, while recording, the global hotkey.
 
-**Comp** — A target final board: champions, their positions, and item assignments.
+**Sidecar** — The JSON file paired with each **Recording**: start and end times, duration, placement (set by hand), stamps and whether it is starred. Older sidecars may also hold a `riotMatchSummary`, which is preserved.
 
-**Match plan** — Per-game working state (current Collab group, held units, and pinned target comp/substitutes), distinct from a saved reusable **Comp** template.
+**Trait builder (羈絆組陣)** — The tab where the player picks a **Team** and sees its trait counts. It counts; it does not recommend.
 
-**Team code** — A TFT team planner code copied by the user and pasted into the local database to import a **Comp** (no web comp scraping).
+**Team** — The champions currently picked, up to the team size (人口, 1 to 10), with an optional hex for each.
 
-**Flex builder** — Given the current Collab group and the units the player holds, proposes boards that maximize active traits while favoring higher-cost units, and suggests **substitutes**.
+**Collab (合作)** — A TFT Set 19 trait whose holders are a random group of champions, re-rolled every game. No emblems. Breakpoints at 3 and 5.
 
-**Substitute** — A unit that can replace a planned unit while keeping or improving trait activations (e.g., Leona for Dr. Mundo).
+**Collab group (本局合作)** — The champions holding Collab in the current game, up to 6. Entered by the player.
 
-**Item recipe** — Which two components combine into a completed item.
+**Emblem (徽章)** — An item that adds one to a trait's count. Entered by the player in the trait builder.
 
-**Build count** — How many of each component a comp's full item build needs.
-
-**Item priority** — The order in which a comp's completed items should be made.
-
-**Recording** — A capture of every game using the hardware encoder, with **stamps**.
-
-**Stamp** — A timestamped marker on a recording (manual hotkey or automatic event).
-
-**Sidecar** — The machine-readable JSON file paired with each **Recording**, holding match timestamps, LCU placement, `TFT-MATCH-V1` summary (final board, items, traits, `last_round`), and manual **Stamp** timestamps for post-game AI review.
+**Breakpoint** — A unit count at which a trait activates or gets stronger.

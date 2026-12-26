@@ -44,8 +44,8 @@ public struct RiotTraitSummary: Codable, Hashable, Sendable {
     }
 }
 
-/// Post-game TFT-MATCH-V1 enrichment. Deliberately excludes augment/legend
-/// win rates and any live-game state.
+/// Post-game summary found in sidecars written by older versions. Nothing
+/// creates it any more; it is kept so those files load and save unchanged.
 public struct RiotMatchSummary: Codable, Hashable, Sendable {
     public let finalBoard: [RiotFinalUnit]
     public let items: [String]
@@ -70,6 +70,9 @@ public struct RiotMatchSummary: Codable, Hashable, Sendable {
 
 public struct Sidecar: Codable, Identifiable, Hashable, Sendable {
     public let matchId: String
+    /// Shared by the files of one game, when an interruption split it. Nil in
+    /// older files and for recordings made without the game running.
+    public let gameId: String?
     public var startedAt: Date
     public var endedAt: Date?
     public var durationSeconds: Double
@@ -86,6 +89,7 @@ public struct Sidecar: Codable, Identifiable, Hashable, Sendable {
 
     public init(
         matchId: String,
+        gameId: String? = nil,
         startedAt: Date = Date(),
         endedAt: Date? = nil,
         durationSeconds: Double = 0,
@@ -95,6 +99,7 @@ public struct Sidecar: Codable, Identifiable, Hashable, Sendable {
         starred: Bool = false
     ) {
         self.matchId = matchId
+        self.gameId = gameId
         self.startedAt = startedAt
         self.endedAt = endedAt
         self.durationSeconds = durationSeconds
@@ -106,6 +111,7 @@ public struct Sidecar: Codable, Identifiable, Hashable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case matchId
+        case gameId
         case startedAt
         case endedAt
         case durationSeconds
@@ -118,6 +124,7 @@ public struct Sidecar: Codable, Identifiable, Hashable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.matchId = try container.decode(String.self, forKey: .matchId)
+        self.gameId = try container.decodeIfPresent(String.self, forKey: .gameId)
         self.startedAt = try container.decode(Date.self, forKey: .startedAt)
         self.endedAt = try container.decodeIfPresent(Date.self, forKey: .endedAt)
         self.durationSeconds = try container.decodeIfPresent(Double.self, forKey: .durationSeconds) ?? 0
@@ -147,18 +154,25 @@ public final class SidecarStore {
     }
 
     public func sidecarURL(forMatchID matchID: String) -> URL {
-        directoryURL.appendingPathComponent("\(Self.fileBaseName(for: matchID)).json")
+        pathPair(forMatchID: matchID).sidecarURL
     }
 
     public func videoURL(forMatchID matchID: String) -> URL {
-        directoryURL.appendingPathComponent("\(Self.fileBaseName(for: matchID)).mp4")
+        pathPair(forMatchID: matchID).videoURL
     }
 
     public func pathPair(forMatchID matchID: String) -> (videoURL: URL, sidecarURL: URL) {
-        (videoURL(forMatchID: matchID), sidecarURL(forMatchID: matchID))
+        Self.pathPair(forMatchID: matchID, in: directoryURL)
     }
 
-    private static func fileBaseName(for matchID: String) -> String {
+    /// The paths alone, without touching the disk.
+    public static func pathPair(forMatchID matchID: String, in directoryURL: URL) -> (videoURL: URL, sidecarURL: URL) {
+        let base = directoryURL.appendingPathComponent(fileBaseName(for: matchID))
+        return (base.appendingPathExtension("mp4"), base.appendingPathExtension("json"))
+    }
+
+    /// File name (without extension) that this app uses for a recording.
+    static func fileBaseName(for matchID: String) -> String {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_."))
         let scalars = matchID.unicodeScalars.map { scalar -> Character in
             allowed.contains(scalar) ? Character(scalar) : "_"
@@ -290,109 +304,97 @@ public final class RetentionManager {
     }
 
     private struct RecordingEntry {
-        let baseName: String
-        let startedAt: Date
-        let starred: Bool
-        let videoURL: URL?
-        let sidecarURL: URL?
+        let sidecar: Sidecar
+        let sidecarURL: URL
+        let videoURL: URL
     }
 
-    /// Enforces the rolling cap, deleting oldest unstarred `.mp4` + `.json`
-    /// pairs while never deleting starred recordings. Returns deleted files.
+    /// Enforces the rolling cap by deleting the oldest unstarred recordings
+    /// (`.mp4` + `.json`). Returns the deleted files.
+    ///
+    /// Only a sidecar this app wrote identifies a recording: a `.json` that
+    /// decodes as a `Sidecar` and carries its own file name as `matchId`, plus
+    /// the `.mp4` of the same name. Any other file in the folder is neither
+    /// counted nor touched, because it can't be told apart from a file the user
+    /// put there. Never deleted: starred recordings, `protectedMatchIDs` (the
+    /// active recording), and the newest game, which would otherwise be lost as
+    /// soon as it ends once starred recordings fill the cap.
     @discardableResult
-    public func enforceLimit() throws -> [URL] {
+    public func enforceLimit(protecting protectedMatchIDs: Set<String> = []) throws -> [URL] {
         guard fileManager.fileExists(atPath: directoryURL.path) else { return [] }
-        let urls = try fileManager.contentsOfDirectory(
-            at: directoryURL,
-            includingPropertiesForKeys: [.contentModificationDateKey],
-            options: [.skipsHiddenFiles]
-        )
-
-        var videosByBase: [String: URL] = [:]
-        var sidecarsByBase: [String: URL] = [:]
-        var bases = Set<String>()
-        for url in urls {
-            let ext = url.pathExtension.lowercased()
-            let base = url.deletingPathExtension().lastPathComponent
-            if ext == "mp4" {
-                videosByBase[base] = url
-                bases.insert(base)
-            } else if ext == "json" {
-                sidecarsByBase[base] = url
-                bases.insert(base)
-            }
-        }
-
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-
-        var entries: [RecordingEntry] = []
-        for base in bases {
-            let sidecarURL = sidecarsByBase[base]
-            let videoURL = videosByBase[base]
-            var startedAt: Date?
-            var starred = false
-            if let sidecarURL,
-               let data = try? Data(contentsOf: sidecarURL),
-               let sidecar = try? decoder.decode(Sidecar.self, from: data) {
-                startedAt = sidecar.startedAt
-                starred = sidecar.starred
-            }
-            if startedAt == nil {
-                if let videoURL,
-                   let values = try? videoURL.resourceValues(forKeys: [.contentModificationDateKey]),
-                   let modified = values.contentModificationDate {
-                    startedAt = modified
-                } else if let sidecarURL,
-                          let values = try? sidecarURL.resourceValues(forKeys: [.contentModificationDateKey]),
-                          let modified = values.contentModificationDate {
-                    startedAt = modified
-                }
-            }
-            entries.append(
-                RecordingEntry(
-                    baseName: base,
-                    startedAt: startedAt ?? Date.distantPast,
-                    starred: starred,
-                    videoURL: videoURL,
-                    sidecarURL: sidecarURL
-                )
-            )
-        }
-
-        entries.sort { lhs, rhs in
-            if lhs.startedAt != rhs.startedAt {
-                return lhs.startedAt < rhs.startedAt
-            }
-            return lhs.baseName < rhs.baseName
-        }
+        let entries = try recordingEntries()
+        let excess = Set(Self.excess(
+            in: entries.map(\.sidecar), limit: maxGames, protecting: protectedMatchIDs
+        ).map(\.matchId))
 
         var deleted: [URL] = []
-        var remainingCount = entries.count
-        var index = 0
-        while remainingCount > maxGames, index < entries.count {
-            let entry = entries[index]
-            index += 1
-            guard !entry.starred else { continue }
-            if let sidecarURL = entry.sidecarURL,
-               fileManager.fileExists(atPath: sidecarURL.path) {
-                try fileManager.removeItem(at: sidecarURL)
-                deleted.append(sidecarURL)
+        var firstError: Error?
+        for entry in entries where excess.contains(entry.sidecar.matchId) {
+            do {
+                // Video first: if removing it fails, the sidecar stays and the
+                // recording is still listed and can be removed later.
+                for url in [entry.videoURL, entry.sidecarURL] where fileManager.fileExists(atPath: url.path) {
+                    try fileManager.removeItem(at: url)
+                    deleted.append(url)
+                }
+            } catch {
+                // One locked file must not stop the rest from being pruned.
+                firstError = firstError ?? error
             }
-            if let videoURL = entry.videoURL,
-               fileManager.fileExists(atPath: videoURL.path) {
-                try fileManager.removeItem(at: videoURL)
-                deleted.append(videoURL)
-            }
-            remainingCount -= 1
         }
-
+        if let firstError { throw firstError }
         return deleted
+    }
+
+    /// The recordings to delete so that at most `limit` games remain, oldest
+    /// first. The files of one game count once and are kept or deleted together.
+    public static func excess(
+        in recordings: [Sidecar],
+        limit: Int,
+        protecting protectedMatchIDs: Set<String> = []
+    ) -> [Sidecar] {
+        let games = Dictionary(grouping: recordings) { $0.gameId ?? $0.matchId }.values
+            .map { files in files.sorted { ($0.startedAt, $0.matchId) < ($1.startedAt, $1.matchId) } }
+            .sorted { ($0[0].startedAt, $0[0].matchId) < ($1[0].startedAt, $1[0].matchId) }
+        let removable = games.dropLast().filter { files in
+            !files.contains { $0.starred || protectedMatchIDs.contains($0.matchId) }
+        }
+        return removable.prefix(max(0, games.count - max(1, limit))).flatMap { $0 }
     }
 
     /// Alias used by UI/tests.
     @discardableResult
     public func prune() throws -> [URL] {
         try enforceLimit()
+    }
+
+    /// This app's recordings, oldest first.
+    private func recordingEntries() throws -> [RecordingEntry] {
+        let urls = try fileManager.contentsOfDirectory(
+            at: directoryURL,
+            includingPropertiesForKeys: nil,
+            options: [.skipsHiddenFiles]
+        )
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return urls.compactMap { url -> RecordingEntry? in
+            guard url.pathExtension == "json",
+                  let data = try? Data(contentsOf: url),
+                  let sidecar = try? decoder.decode(Sidecar.self, from: data),
+                  SidecarStore.fileBaseName(for: sidecar.matchId) == url.deletingPathExtension().lastPathComponent else {
+                return nil
+            }
+            return RecordingEntry(
+                sidecar: sidecar,
+                sidecarURL: url,
+                videoURL: url.deletingPathExtension().appendingPathExtension("mp4")
+            )
+        }
+        .sorted { lhs, rhs in
+            if lhs.sidecar.startedAt != rhs.sidecar.startedAt {
+                return lhs.sidecar.startedAt < rhs.sidecar.startedAt
+            }
+            return lhs.sidecar.matchId < rhs.sidecar.matchId
+        }
     }
 }

@@ -153,8 +153,8 @@ xcrun stapler validate TFTHelper-macos.dmg
 
 The app updates itself with [Sparkle 2](https://sparkle-project.org). It reads
 `https://github.com/Shir0o/tft-helper/releases/latest/download/appcast.xml`, downloads a newer
-release's `TFTHelper-macos.zip`, and installs it. Use **TFT Helper → Check for Updates…** or
-**Check for Updates…** in the menu bar menu to check right away.
+release's `TFTHelper-macos.zip`, and installs it. Use **TFT Helper → 檢查更新…** or
+**檢查更新…** in the menu bar menu to check right away.
 
 Each update is signed twice: by the Developer ID certificate and by a Sparkle EdDSA key whose
 public half is built into the app (`SUPublicEDKey`). Local and ad-hoc builds have no public key,

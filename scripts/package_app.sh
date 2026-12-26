@@ -24,6 +24,8 @@ for bundle in $BIN_DIR/*.bundle; do
 done
 shopt -u nullglob
 
+cp assets/AppIcon.icns "$APP_DIR/Contents/Resources/AppIcon.icns"
+
 SPARKLE_FRAMEWORK=""
 if [ -d "$BIN_DIR/Sparkle.framework" ]; then
   SPARKLE_FRAMEWORK="$BIN_DIR/Sparkle.framework"
@@ -56,6 +58,12 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>zh-Hant</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.utilities</string>
   <key>CFBundleIdentifier</key>
   <string>com.shir0o.tft-helper</string>
   <key>CFBundleName</key>
@@ -75,7 +83,7 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
   <key>NSHighResolutionCapable</key>
   <true/>
   <key>NSScreenCaptureUsageDescription</key>
-  <string>TFT Helper captures only the Teamfight Tactics game window for lightweight post-game recording.</string>
+  <string>TFT Helper 只會錄製聯盟戰棋的遊戲視窗，影片僅儲存在這台 Mac 上。</string>
   <key>SUFeedURL</key>
   <string>https://github.com/Shir0o/tft-helper/releases/latest/download/appcast.xml</string>
   <key>SUEnableAutomaticChecks</key>
@@ -85,16 +93,27 @@ ${SPARKLE_KEY_ENTRY}
 </plist>
 PLIST
 
+if [ ! -s "$APP_DIR/Contents/Resources/AppIcon.icns" ]; then
+  echo "error: AppIcon.icns is missing from the app" >&2
+  exit 1
+fi
+if [ -z "$(find "$APP_DIR/Contents/Resources" -path '*.bundle/*' -name set19.json)" ]; then
+  echo "error: the Core resource bundle with set19.json is missing from the app" >&2
+  exit 1
+fi
+
 if [ "$SKIP_ADHOC_SIGN" != "1" ]; then
+  # No hardened runtime here: with it, macOS refuses to load a framework whose
+  # signature has no team, and ad-hoc signatures never have one.
   SPARKLE="$APP_DIR/Contents/Frameworks/Sparkle.framework"
   if [ -f "$SPARKLE/Versions/B/Autoupdate" ]; then
-    codesign --force --options runtime --sign - "$SPARKLE/Versions/B/Autoupdate"
+    codesign --force --sign - "$SPARKLE/Versions/B/Autoupdate"
   fi
   if [ -d "$SPARKLE/Versions/B/Updater.app" ]; then
-    codesign --force --options runtime --sign - "$SPARKLE/Versions/B/Updater.app"
+    codesign --force --sign - "$SPARKLE/Versions/B/Updater.app"
   fi
-  codesign --force --options runtime --sign - "$SPARKLE"
-  codesign --force --options runtime --sign - "$APP_DIR"
+  codesign --force --sign - "$SPARKLE"
+  codesign --force --sign - "$APP_DIR"
   codesign --verify --deep --strict --verbose=2 "$APP_DIR"
 fi
 
