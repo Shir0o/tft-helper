@@ -1,0 +1,1818 @@
+{
+  "setNumber": 19,
+  "name": "Prismatic Tour",
+  "patch": "16.24.1",
+  "champions": [
+    {
+      "id": "DA_19_Ahri",
+      "name": "Ahri",
+      "cost": 4,
+      "traits": [
+        "K/DA",
+        "Arcanist"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Akali_TrueDamage19",
+      "name": "Akali",
+      "cost": 5,
+      "traits": [
+        "True Damage",
+        "Freestyle"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_AkaliKDA19",
+      "name": "Akali",
+      "cost": 5,
+      "traits": [
+        "K/DA",
+        "Slayer"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Alistar19",
+      "name": "Alistar",
+      "cost": 4,
+      "traits": [
+        "Country",
+        "Frontman"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Alune19",
+      "name": "Alune",
+      "cost": 4,
+      "traits": [
+        "Classical",
+        "Mystical Instrument"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Amumu19",
+      "name": "Amumu",
+      "cost": 3,
+      "traits": [
+        "Emo",
+        "Juggernaut"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Annie19",
+      "name": "Annie",
+      "cost": 2,
+      "traits": [
+        "Arcanist",
+        "Encore"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Aphelios19",
+      "name": "Aphelios",
+      "cost": 5,
+      "traits": [
+        "Heartsteel",
+        "Trickshot"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Ashe19",
+      "name": "Ashe",
+      "cost": 2,
+      "traits": [
+        "Trickshot",
+        "Renegade"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Aurora19",
+      "name": "Aurora",
+      "cost": 4,
+      "traits": [
+        "Arcanist",
+        "Prodigy"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Bard19",
+      "name": "Bard",
+      "cost": 3,
+      "traits": [
+        "Jazz",
+        "Mystical Instrument"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_BaronNashor19",
+      "name": "Baron Nashor",
+      "cost": 7,
+      "traits": [
+        "One Monster Band",
+        "Juggernaut"
+      ],
+      "isUnlockable": true
+    },
+    {
+      "id": "DA_Braum19",
+      "name": "Braum",
+      "cost": 3,
+      "traits": [
+        "Bodyguard",
+        "Juggernaut"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Briar19",
+      "name": "Briar",
+      "cost": 3,
+      "traits": [
+        "Slayer",
+        "Choreographer"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Camille19",
+      "name": "Camille",
+      "cost": 2,
+      "traits": [
+        "Swiftstriker",
+        "Choreographer"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Draven19",
+      "name": "Draven",
+      "cost": 3,
+      "traits": [
+        "Pentakill",
+        "Hitmaker"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_DrMundo19",
+      "name": "Dr. Mundo",
+      "cost": 5,
+      "traits": [
+        "Record Mogul",
+        "Manager"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Ekko19",
+      "name": "Ekko",
+      "cost": 3,
+      "traits": [
+        "True Damage",
+        "EDM"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Elise19",
+      "name": "Elise",
+      "cost": 1,
+      "traits": [
+        "Choreographer",
+        "Slayer"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Evelynn19",
+      "name": "Evelynn",
+      "cost": 3,
+      "traits": [
+        "K/DA",
+        "Rock"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Ezreal19",
+      "name": "Ezreal",
+      "cost": 2,
+      "traits": [
+        "Heartsteel",
+        "Prodigy"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Galio19",
+      "name": "Galio",
+      "cost": 3,
+      "traits": [
+        "Bodyguard",
+        "Arcanist"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Garen19",
+      "name": "Garen",
+      "cost": 4,
+      "traits": [
+        "Synthwave",
+        "Frontman"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Gnar19",
+      "name": "Gnar",
+      "cost": 1,
+      "traits": [
+        "Juggernaut",
+        "Trickshot"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Gragas19",
+      "name": "Gragas",
+      "cost": 2,
+      "traits": [
+        "Illbeats",
+        "Beach Pop"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Graves19",
+      "name": "Graves",
+      "cost": 4,
+      "traits": [
+        "Renegade",
+        "Hitmaker"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Gwen19",
+      "name": "Gwen",
+      "cost": 5,
+      "traits": [
+        "Melodic Heart",
+        "Swiftstriker"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Illaoi19",
+      "name": "Illaoi",
+      "cost": 2,
+      "traits": [
+        "Illbeats",
+        "Mystical Instrument"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Janna19",
+      "name": "Janna",
+      "cost": 5,
+      "traits": [
+        "Windblessed",
+        "Mystical Instrument"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Jax19",
+      "name": "Jax",
+      "cost": 2,
+      "traits": [
+        "Illbeats",
+        "Juggernaut"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Jhin19",
+      "name": "Jhin",
+      "cost": 4,
+      "traits": [
+        "Classical",
+        "Trickshot"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Jinx19",
+      "name": "Jinx",
+      "cost": 4,
+      "traits": [
+        "Slayer",
+        "EDM"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Kaisa19",
+      "name": "Kai'Sa",
+      "cost": 3,
+      "traits": [
+        "K/DA",
+        "Swiftstriker"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Karthus19",
+      "name": "Karthus",
+      "cost": 2,
+      "traits": [
+        "Pentakill",
+        "Arcanist"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Katarina19",
+      "name": "Katarina",
+      "cost": 1,
+      "traits": [
+        "Choreographer",
+        "Slayer"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Kayle19",
+      "name": "Kayle",
+      "cost": 4,
+      "traits": [
+        "Pentakill",
+        "Arcanist"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Kayn19",
+      "name": "Kayn",
+      "cost": 1,
+      "traits": [
+        "Heartsteel",
+        "Renegade"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Kennen19",
+      "name": "Kennen",
+      "cost": 1,
+      "traits": [
+        "Ionic Spark",
+        "Arcanist"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Kobuko19",
+      "name": "Kobuko",
+      "cost": 1,
+      "traits": [
+        "Juggernaut",
+        "Illbeats"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_KSante19",
+      "name": "K'Sante",
+      "cost": 3,
+      "traits": [
+        "Heartsteel",
+        "Bodyguard"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_LeeSin19",
+      "name": "Lee Sin",
+      "cost": 5,
+      "traits": [
+        "Juggernaut",
+        "Swiftstriker"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Leona19",
+      "name": "Leona",
+      "cost": 4,
+      "traits": [
+        "K/DA",
+        "Bodyguard",
+        "Manager"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Lillia19",
+      "name": "Lillia",
+      "cost": 1,
+      "traits": [
+        "Mystical Instrument",
+        "Classical"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Locke19",
+      "name": "Locke",
+      "cost": 4,
+      "traits": [
+        "Renegade",
+        "Hitmaker"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Lucian19",
+      "name": "Lucian",
+      "cost": 2,
+      "traits": [
+        "R&B",
+        "Swiftstriker"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Lulu19",
+      "name": "Lulu",
+      "cost": 2,
+      "traits": [
+        "Mystical Instrument",
+        "Classical"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Lux19",
+      "name": "Lux",
+      "cost": 2,
+      "traits": [
+        "Arcanist",
+        "Hyperpop"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Malzahar19",
+      "name": "Malzahar",
+      "cost": 3,
+      "traits": [
+        "Composer",
+        "Arcanist"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Mel19",
+      "name": "Mel",
+      "cost": 4,
+      "traits": [
+        "Arcanist",
+        "Prodigy"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_MissFortune19",
+      "name": "Miss Fortune",
+      "cost": 5,
+      "traits": [
+        "8-Bit",
+        "Trickshot",
+        "Jazz"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Mordekaiser19",
+      "name": "Mordekaiser",
+      "cost": 5,
+      "traits": [
+        "Pentakill",
+        "Rock"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Nasus19",
+      "name": "Nasus",
+      "cost": 2,
+      "traits": [
+        "Juggernaut",
+        "Rock"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Neeko19",
+      "name": "Neeko",
+      "cost": 1,
+      "traits": [
+        "Jazz",
+        "Illbeats"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Nidalee19",
+      "name": "Nidalee",
+      "cost": 5,
+      "traits": [
+        "Mariachi",
+        "Beach Pop"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Nunu19",
+      "name": "Nunu & Willump",
+      "cost": 5,
+      "traits": [
+        "Disco",
+        "Beach Pop"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Olaf19",
+      "name": "Olaf",
+      "cost": 1,
+      "traits": [
+        "Pentakill",
+        "Juggernaut"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Pyke19",
+      "name": "Pyke",
+      "cost": 5,
+      "traits": [
+        "Slayer",
+        "EDM"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Qiyana19",
+      "name": "Qiyana",
+      "cost": 2,
+      "traits": [
+        "True Damage",
+        "Jazz"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Rakan19",
+      "name": "Rakan",
+      "cost": 7,
+      "traits": [
+        "Boy Band",
+        "Gu Feng",
+        "Frontman"
+      ],
+      "isUnlockable": true
+    },
+    {
+      "id": "DA_Rell19",
+      "name": "Rell",
+      "cost": 5,
+      "traits": [
+        "Beat Master",
+        "Bodyguard"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_RenataGlasc19",
+      "name": "Renata Glasc",
+      "cost": 2,
+      "traits": [
+        "Slayer",
+        "Prodigy"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Renekton19",
+      "name": "Renekton",
+      "cost": 2,
+      "traits": [
+        "Juggernaut",
+        "Renegade"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Samira19",
+      "name": "Samira",
+      "cost": 2,
+      "traits": [
+        "Slayer",
+        "EDM"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Senna19",
+      "name": "Senna",
+      "cost": 3,
+      "traits": [
+        "True Damage",
+        "R&B"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Seraphine19_Indie",
+      "name": "Seraphine",
+      "cost": 2,
+      "traits": [
+        "Hyperpop",
+        "Indie",
+        "Superstar"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Sett19",
+      "name": "Sett",
+      "cost": 1,
+      "traits": [
+        "Heartsteel",
+        "Juggernaut",
+        "Frontman"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Shyvana19",
+      "name": "Shyvana",
+      "cost": 4,
+      "traits": [
+        "Juggernaut",
+        "Arcanist"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Smeech19",
+      "name": "Smeech",
+      "cost": 7,
+      "traits": [
+        "Slayer",
+        "Juggernaut"
+      ],
+      "isUnlockable": true
+    },
+    {
+      "id": "DA_Sona19",
+      "name": "Sona",
+      "cost": 7,
+      "traits": [
+        "Collab",
+        "Producer"
+      ],
+      "isUnlockable": true
+    },
+    {
+      "id": "DA_Swain19",
+      "name": "Swain",
+      "cost": 3,
+      "traits": [
+        "Rock",
+        "Arcanist"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Syndra19",
+      "name": "Syndra",
+      "cost": 3,
+      "traits": [
+        "Arcanist",
+        "Hyperpop"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Taliyah19",
+      "name": "Taliyah",
+      "cost": 5,
+      "traits": [
+        "Arcanist",
+        "Mystical Instrument"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Taric19",
+      "name": "Taric",
+      "cost": 1,
+      "traits": [
+        "Bodyguard",
+        "Beach Pop"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Teemo19",
+      "name": "Teemo",
+      "cost": 5,
+      "traits": [
+        "Hype Man",
+        "Trickshot"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Thresh19",
+      "name": "Thresh",
+      "cost": 4,
+      "traits": [
+        "Renegade",
+        "Mystical Instrument"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Tibbers19",
+      "name": "Tibbers",
+      "cost": 3,
+      "traits": [
+        "Encore",
+        "Juggernaut"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Tristana19",
+      "name": "Tristana",
+      "cost": 2,
+      "traits": [
+        "Trickshot",
+        "EDM"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_TwistedFate19",
+      "name": "Twisted Fate",
+      "cost": 5,
+      "traits": [
+        "Tango",
+        "Jazz"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Varus19",
+      "name": "Varus",
+      "cost": 1,
+      "traits": [
+        "Swiftstriker",
+        "Trickshot"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Vayne19",
+      "name": "Vayne",
+      "cost": 4,
+      "traits": [
+        "Renegade",
+        "Swiftstriker"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Vi19",
+      "name": "Vi",
+      "cost": 5,
+      "traits": [
+        "Bodyguard",
+        "Juggernaut"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Viego19",
+      "name": "Viego",
+      "cost": 3,
+      "traits": [
+        "Pentakill",
+        "Renegade"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Vladimir19",
+      "name": "Vladimir",
+      "cost": 5,
+      "traits": [
+        "Rock",
+        "Classical"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Wukong19",
+      "name": "Wukong",
+      "cost": 4,
+      "traits": [
+        "Juggernaut",
+        "Swiftstriker"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Xayah19",
+      "name": "Xayah",
+      "cost": 4,
+      "traits": [
+        "Gu Feng",
+        "Swiftstriker"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Yasuo19",
+      "name": "Yasuo",
+      "cost": 4,
+      "traits": [
+        "Heartsteel",
+        "Gu Feng"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Yone19",
+      "name": "Yone",
+      "cost": 4,
+      "traits": [
+        "Heartsteel",
+        "Gu Feng"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Yorick19",
+      "name": "Yorick",
+      "cost": 4,
+      "traits": [
+        "Pentakill",
+        "Juggernaut"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Yunara19",
+      "name": "Yunara",
+      "cost": 1,
+      "traits": [
+        "Mystical Instrument",
+        "Jazz"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Yuumi19",
+      "name": "Yuumi",
+      "cost": 4,
+      "traits": [
+        "Mystical Instrument",
+        "Heartsteel"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Zac19",
+      "name": "Zac",
+      "cost": 4,
+      "traits": [
+        "Juggernaut",
+        "Bodyguard"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Zeri19",
+      "name": "Zeri",
+      "cost": 5,
+      "traits": [
+        "Goth",
+        "EDM"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Ziggs19",
+      "name": "Ziggs",
+      "cost": 1,
+      "traits": [
+        "Ionic Spark",
+        "EDM"
+      ],
+      "isUnlockable": false
+    },
+    {
+      "id": "DA_Zoe19",
+      "name": "Zoe",
+      "cost": 1,
+      "traits": [
+        "Ionic Spark",
+        "Prodigy"
+      ],
+      "isUnlockable": false
+    }
+  ],
+  "traits": [
+    {
+      "id": "DA_Collab19",
+      "name": "Collab",
+      "breakpoints": [
+        3,
+        5
+      ],
+      "description": "Collaborators band together for a dynamic group bonus. No emblems.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Manager19",
+      "name": "Manager",
+      "breakpoints": [
+        2
+      ],
+      "description": "Managers activate their team-wide management bonus.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Bodyguard19",
+      "name": "Bodyguard",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Bodyguards gain armor and shield their allies.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_KDA19",
+      "name": "K/DA",
+      "breakpoints": [
+        3,
+        5,
+        7
+      ],
+      "description": "K/DA champions gain bonus stats and stage presence.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Heartsteel19",
+      "name": "Heartsteel",
+      "breakpoints": [
+        3,
+        5,
+        7
+      ],
+      "description": "Heartsteel champions scale with heartthrobs and heavy beats.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_DrMundo19_UniqueTrait",
+      "name": "Record Mogul",
+      "breakpoints": [
+        1
+      ],
+      "description": "Dr. Mundo goes where he pleases and closes out the show.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Sona19_UniqueTrait",
+      "name": "Producer",
+      "breakpoints": [
+        1
+      ],
+      "description": "Sona produces the performance and unlocks Collab synergy.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Arcanist19",
+      "name": "Arcanist",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ],
+      "description": "Arcanists gain Ability Power and cast more often.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Choreographer19",
+      "name": "Choreographer",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ],
+      "description": "Choreographers direct the rhythm of the fight.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_DemonVision19",
+      "name": "Rock",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Rock performers bring heavy riffs and crowd energy.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_EDM19",
+      "name": "EDM",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "EDM artists drop bass and electrify the stage.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Encore19",
+      "name": "Encore",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Encore performers repeat their greatest hits.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Frontman19",
+      "name": "Frontman",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Frontmen lead the band and rally nearby allies.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_GlitterBomb19",
+      "name": "Hyperpop",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Hyperpop phenoms explode with sparkling damage.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Heavenscale19",
+      "name": "Gu Feng",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Gu Feng champions channel ancient wind and scale.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Hitmaker19",
+      "name": "Hitmaker",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Hitmakers turn every attack into a chart-topping hit.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Illbeats19",
+      "name": "Illbeats",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Illbeats artists layer beats for adaptive damage.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_IonicSpark19",
+      "name": "Ionic Spark",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Ionic Spark champions discharge chain lightning.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Jazz19",
+      "name": "Jazz",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ],
+      "description": "Jazz performers improvise with escalating bonuses.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Juggernaut19",
+      "name": "Juggernaut",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Juggernauts charge forward and crush the frontline.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_MysticInstrument19",
+      "name": "Mystical Instrument",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Mystical Instruments resonate with magical power.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_OceanSong19",
+      "name": "Beach Pop",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Beach Pop idols bring sunny surges of energy.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Pentakill19",
+      "name": "Pentakill",
+      "breakpoints": [
+        3,
+        5,
+        7
+      ],
+      "description": "Pentakill legends deal bonus damage as the crowd roars.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Prodigy19",
+      "name": "Prodigy",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Prodigies grow stronger every round they perform.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Renegade19",
+      "name": "Renegade",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ],
+      "description": "Renegades break the rules for bonus damage and healing.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_RnB19",
+      "name": "R&B",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ],
+      "description": "R&B artists harmonize for sustained value.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Mosher19",
+      "name": "Slayer",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ],
+      "description": "Slayers execute wounded enemies and snowball.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Swiftstriker19",
+      "name": "Swiftstriker",
+      "breakpoints": [
+        2,
+        4,
+        6
+      ],
+      "description": "Swiftstrikers strike fast and chain attacks.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Trickshot19",
+      "name": "Trickshot",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Trickshots bounce attacks between enemies.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_TrueDamage19",
+      "name": "True Damage",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "True Damage deals bonus true damage to the frontline.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Virtuosos19",
+      "name": "Classical",
+      "breakpoints": [
+        2,
+        4
+      ],
+      "description": "Classical virtuosos build crescendos of ability power.",
+      "isUnique": false
+    },
+    {
+      "id": "DA_Akali_TrueDamage19_UniqueTrait",
+      "name": "Freestyle",
+      "breakpoints": [
+        1
+      ],
+      "description": "Akali bends the beat to her own rhythm.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Alistar19_UniqueTrait",
+      "name": "Country",
+      "breakpoints": [
+        1
+      ],
+      "description": "Alistar brings down-home crowd control.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Amumu19_UniqueTrait",
+      "name": "Emo",
+      "breakpoints": [
+        1
+      ],
+      "description": "Amumu turns sadness into a devastating encore.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_BaronNashor19_UniqueTrait",
+      "name": "One Monster Band",
+      "breakpoints": [
+        1
+      ],
+      "description": "Baron Nashor headlines as a raid boss.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Garen19_UniqueTrait",
+      "name": "Synthwave",
+      "breakpoints": [
+        1
+      ],
+      "description": "Garen channels retro synthwave power.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Gwen19_UniqueTrait",
+      "name": "Melodic Heart",
+      "breakpoints": [
+        1
+      ],
+      "description": "Gwen stitches together a melodic performance.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Janna19_UniqueTrait",
+      "name": "Windblessed",
+      "breakpoints": [
+        1
+      ],
+      "description": "Janna blesses the stage with a tailwind.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Malzahar19_UniqueTrait",
+      "name": "Composer",
+      "breakpoints": [
+        1
+      ],
+      "description": "Malzahar conducts a swarm of prophetic void.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_MissFortune19_UniqueTrait",
+      "name": "8-Bit",
+      "breakpoints": [
+        1
+      ],
+      "description": "Miss Fortune fires pixel-perfect bullets.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Nidalee19_UniqueTrait",
+      "name": "Mariachi",
+      "breakpoints": [
+        1
+      ],
+      "description": "Nidalee celebrates with a mariachi flourish.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Nunu19_UniqueTrait",
+      "name": "Disco",
+      "breakpoints": [
+        1
+      ],
+      "description": "Nunu & Willump roll out the disco ball.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Rakan19_UniqueTrait",
+      "name": "Boy Band",
+      "breakpoints": [
+        1
+      ],
+      "description": "Rakan charms the crowd as a solo boy band act.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Rell19_UniqueTrait",
+      "name": "Beat Master",
+      "breakpoints": [
+        1
+      ],
+      "description": "Rell commands the rhythm of the drop.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Seraphine19_IndieTrait",
+      "name": "Indie",
+      "breakpoints": [
+        1
+      ],
+      "description": "Seraphine shines as an independent artist.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Seraphine19_RisingStarTrait",
+      "name": "Rising Star",
+      "breakpoints": [
+        1
+      ],
+      "description": "Seraphine ascends as a rising star.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Seraphine19_SuperstarTrait",
+      "name": "Superstar",
+      "breakpoints": [
+        1
+      ],
+      "description": "Seraphine performs as a global superstar.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Teemo19_UniqueTrait",
+      "name": "Hype Man",
+      "breakpoints": [
+        1
+      ],
+      "description": "Teemo fires up the crowd with toxic hype.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_TwistedFate19_UniqueTrait",
+      "name": "Tango",
+      "breakpoints": [
+        1
+      ],
+      "description": "Twisted Fate deals a fateful tango.",
+      "isUnique": true
+    },
+    {
+      "id": "DA_Zeri19_UniqueTrait",
+      "name": "Goth",
+      "breakpoints": [
+        1
+      ],
+      "description": "Zeri sparks a gothic electric storm.",
+      "isUnique": true
+    }
+  ],
+  "components": [
+    {
+      "id": "DA_Component_BFSword",
+      "name": "B.F. Sword",
+      "shortName": "Sword",
+      "isComponent": true
+    },
+    {
+      "id": "DA_Component_RecurveBow",
+      "name": "Recurve Bow",
+      "shortName": "Bow",
+      "isComponent": true
+    },
+    {
+      "id": "DA_Component_NeedlesslyLargeRod",
+      "name": "Needlessly Large Rod",
+      "shortName": "Rod",
+      "isComponent": true
+    },
+    {
+      "id": "DA_Component_TearOfTheGoddess",
+      "name": "Tear of the Goddess",
+      "shortName": "Tear",
+      "isComponent": true
+    },
+    {
+      "id": "DA_Component_ChainVest",
+      "name": "Chain Vest",
+      "shortName": "Vest",
+      "isComponent": true
+    },
+    {
+      "id": "DA_Component_NegatronCloak",
+      "name": "Negatron Cloak",
+      "shortName": "Cloak",
+      "isComponent": true
+    },
+    {
+      "id": "DA_Component_GiantsBelt",
+      "name": "Giant's Belt",
+      "shortName": "Belt",
+      "isComponent": true
+    },
+    {
+      "id": "DA_Component_SparringGloves",
+      "name": "Sparring Gloves",
+      "shortName": "Gloves",
+      "isComponent": true
+    }
+  ],
+  "items": [
+    {
+      "id": "DA_Deathblade",
+      "name": "Deathblade",
+      "components": [
+        "DA_Component_BFSword",
+        "DA_Component_BFSword"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_GiantSlayer",
+      "name": "Giant Slayer",
+      "components": [
+        "DA_Component_BFSword",
+        "DA_Component_RecurveBow"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_HextechGunblade",
+      "name": "Hextech Gunblade",
+      "components": [
+        "DA_Component_BFSword",
+        "DA_Component_NeedlesslyLargeRod"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_SpearOfShojin",
+      "name": "Spear of Shojin",
+      "components": [
+        "DA_Component_BFSword",
+        "DA_Component_TearOfTheGoddess"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_EdgeOfNight",
+      "name": "Edge of Night",
+      "components": [
+        "DA_Component_BFSword",
+        "DA_Component_ChainVest"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_Bloodthirster",
+      "name": "Bloodthirster",
+      "components": [
+        "DA_Component_BFSword",
+        "DA_Component_NegatronCloak"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_SteraksGage",
+      "name": "Sterak's Gage",
+      "components": [
+        "DA_Component_BFSword",
+        "DA_Component_GiantsBelt"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_InfinityEdge",
+      "name": "Infinity Edge",
+      "components": [
+        "DA_Component_BFSword",
+        "DA_Component_SparringGloves"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_RedBuff",
+      "name": "Red Buff",
+      "components": [
+        "DA_Component_RecurveBow",
+        "DA_Component_RecurveBow"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_GuinsoosRageblade",
+      "name": "Guinsoo's Rageblade",
+      "components": [
+        "DA_Component_RecurveBow",
+        "DA_Component_NeedlesslyLargeRod"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_VoidStaff",
+      "name": "Void Staff",
+      "components": [
+        "DA_Component_RecurveBow",
+        "DA_Component_TearOfTheGoddess"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_TitansResolve",
+      "name": "Titan's Resolve",
+      "components": [
+        "DA_Component_RecurveBow",
+        "DA_Component_ChainVest"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_KrakensFury",
+      "name": "Kraken's Fury",
+      "components": [
+        "DA_Component_RecurveBow",
+        "DA_Component_NegatronCloak"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_NashorsTooth",
+      "name": "Nashor's Tooth",
+      "components": [
+        "DA_Component_RecurveBow",
+        "DA_Component_GiantsBelt"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_LastWhisper",
+      "name": "Last Whisper",
+      "components": [
+        "DA_Component_RecurveBow",
+        "DA_Component_SparringGloves"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_RabadonsDeathcap",
+      "name": "Rabadon's Deathcap",
+      "components": [
+        "DA_Component_NeedlesslyLargeRod",
+        "DA_Component_NeedlesslyLargeRod"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_ArchangelsStaff",
+      "name": "Archangel's Staff",
+      "components": [
+        "DA_Component_NeedlesslyLargeRod",
+        "DA_Component_TearOfTheGoddess"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_Crownguard",
+      "name": "Crownguard",
+      "components": [
+        "DA_Component_NeedlesslyLargeRod",
+        "DA_Component_ChainVest"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_IonicSpark",
+      "name": "Ionic Spark",
+      "components": [
+        "DA_Component_NeedlesslyLargeRod",
+        "DA_Component_NegatronCloak"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_Morellonomicon",
+      "name": "Morellonomicon",
+      "components": [
+        "DA_Component_NeedlesslyLargeRod",
+        "DA_Component_GiantsBelt"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_JeweledGauntlet",
+      "name": "Jeweled Gauntlet",
+      "components": [
+        "DA_Component_NeedlesslyLargeRod",
+        "DA_Component_SparringGloves"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_BlueBuff",
+      "name": "Blue Buff",
+      "components": [
+        "DA_Component_TearOfTheGoddess",
+        "DA_Component_TearOfTheGoddess"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_ProtectorsVow",
+      "name": "Protector's Vow",
+      "components": [
+        "DA_Component_TearOfTheGoddess",
+        "DA_Component_ChainVest"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_AdaptiveHelm",
+      "name": "Adaptive Helm",
+      "components": [
+        "DA_Component_TearOfTheGoddess",
+        "DA_Component_NegatronCloak"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_SpiritVisage",
+      "name": "Spirit Visage",
+      "components": [
+        "DA_Component_TearOfTheGoddess",
+        "DA_Component_GiantsBelt"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_HandOfJustice",
+      "name": "Hand Of Justice",
+      "components": [
+        "DA_Component_TearOfTheGoddess",
+        "DA_Component_SparringGloves"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_BrambleVest",
+      "name": "Bramble Vest",
+      "components": [
+        "DA_Component_ChainVest",
+        "DA_Component_ChainVest"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_GargoyleStoneplate",
+      "name": "Gargoyle Stoneplate",
+      "components": [
+        "DA_Component_ChainVest",
+        "DA_Component_NegatronCloak"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_SunfireCape",
+      "name": "Sunfire Cape",
+      "components": [
+        "DA_Component_ChainVest",
+        "DA_Component_GiantsBelt"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_SteadfastHeart",
+      "name": "Steadfast Heart",
+      "components": [
+        "DA_Component_ChainVest",
+        "DA_Component_SparringGloves"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_DragonsClaw",
+      "name": "Dragon's Claw",
+      "components": [
+        "DA_Component_NegatronCloak",
+        "DA_Component_NegatronCloak"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_Evenshroud",
+      "name": "Evenshroud",
+      "components": [
+        "DA_Component_NegatronCloak",
+        "DA_Component_GiantsBelt"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_Quicksilver",
+      "name": "Quicksilver",
+      "components": [
+        "DA_Component_NegatronCloak",
+        "DA_Component_SparringGloves"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_WarmogsArmor",
+      "name": "Warmog's Armor",
+      "components": [
+        "DA_Component_GiantsBelt",
+        "DA_Component_GiantsBelt"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_StrikersFlail",
+      "name": "Striker's Flail",
+      "components": [
+        "DA_Component_GiantsBelt",
+        "DA_Component_SparringGloves"
+      ],
+      "isComponent": false
+    },
+    {
+      "id": "DA_ThiefsGloves",
+      "name": "Thief's Gloves",
+      "components": [
+        "DA_Component_SparringGloves",
+        "DA_Component_SparringGloves"
+      ],
+      "isComponent": false
+    }
+  ]
+}
