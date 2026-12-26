@@ -1,0 +1,337 @@
+name: Release
+
+# Triggered by pushing a version tag, e.g.:
+#   git tag v1.0.0 && git push origin v1.0.0
+#
+# Builds the macOS app and attaches TFTHelper-macos.dmg + TFTHelper-macos.zip to
+# the GitHub Release, plus appcast.xml for in-app updates once the Sparkle key
+# and Developer ID signing certificate are set up.
+#
+# See RELEASING.md for the one-time secret and Sparkle key setup.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  github-release:
+    name: Create the GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.name }}
+      version_code: ${{ steps.version.outputs.code }}
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Checkout repository at tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Derive version name and build number from tag
+        id: version
+        run: |
+          set -euo pipefail
+          tag="$TAG"
+          version="${tag#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$tag' is not a plain semantic version (expected vMAJOR.MINOR.PATCH)."
+            exit 1
+          fi
+          IFS='.' read -r major minor patch <<< "$version"
+          code=$(( 10#$major * 10000 + 10#$minor * 100 + 10#$patch ))
+          echo "name=$version" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Release $tag: versionName=$version versionCode=$code"
+
+      - name: Create the GitHub Release
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+
+  macos:
+    name: Build and attach the macOS release
+    needs: github-release
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      TAG: ${{ github.ref_name }}
+      VERSION_NAME: ${{ needs.github-release.outputs.version }}
+      VERSION_CODE: ${{ needs.github-release.outputs.version_code }}
+      # Signing is opt-in: it only runs once the Developer ID certificate and
+      # notarization secrets exist. See RELEASING.md.
+      HAS_SIGNING_CERT: ${{ secrets.MACOS_CERTIFICATE_BASE64 != '' }}
+      # In-app updates (Sparkle) are opt-in too: they need the signed build and
+      # the EdDSA key pair (RELEASING.md, "In-app updates on the Mac").
+      HAS_UPDATER: ${{ secrets.MACOS_CERTIFICATE_BASE64 != '' && secrets.SPARKLE_PRIVATE_KEY != '' && vars.SPARKLE_PUBLIC_ED_KEY != '' }}
+      SPARKLE_VERSION: 2.10.1
+      SPARKLE_SHA256: 1a856d2a9edb8e628de88121d7be04cf0e2167f8641650b78fca00b14244cf27
+    steps:
+      - name: Checkout repository at tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Validate Sparkle public key
+        if: env.HAS_UPDATER == 'true'
+        env:
+          SPARKLE_PUBLIC_ED_KEY: ${{ vars.SPARKLE_PUBLIC_ED_KEY }}
+        run: |
+          set -euo pipefail
+          key=$(printf '%s' "$SPARKLE_PUBLIC_ED_KEY" | tr -d '[:space:]')
+          if [[ ! "$key" =~ ^[A-Za-z0-9+/]{43}=$ ]]; then
+            echo "::error::SPARKLE_PUBLIC_ED_KEY must be a 44-character base64 Sparkle public key."
+            exit 1
+          fi
+          echo "SPARKLE_PUBLIC_ED_KEY=$key" >> "$GITHUB_ENV"
+
+      - name: Package app bundle
+        env:
+          SKIP_ADHOC_SIGN: ${{ env.HAS_SIGNING_CERT == 'true' && '1' || '0' }}
+          SKIP_ZIP: '1'
+        run: bash scripts/package_app.sh
+
+      - name: Verify macOS signing secrets
+        if: env.HAS_SIGNING_CERT == 'true'
+        env:
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          missing=()
+          if [ -z "${MACOS_CERTIFICATE_PASSWORD:-}" ]; then
+            missing+=("MACOS_CERTIFICATE_PASSWORD")
+          fi
+          # Notarization accepts either an App Store Connect API key or an
+          # Apple ID with an app-specific password.
+          if [ -n "${NOTARY_KEY_ID:-}" ]; then
+            for var in NOTARY_KEY_P8 NOTARY_ISSUER_ID; do
+              if [ -z "${!var:-}" ]; then
+                missing+=("$var")
+              fi
+            done
+            echo "Notarization auth: App Store Connect API key."
+          else
+            for var in APPLE_ID APPLE_APP_PASSWORD APPLE_TEAM_ID; do
+              if [ -z "${!var:-}" ]; then
+                missing+=("$var")
+              fi
+            done
+            echo "Notarization auth: Apple ID + app-specific password."
+          fi
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::error::MACOS_CERTIFICATE_BASE64 is set but these are missing: ${missing[*]}"
+            exit 1
+          fi
+          echo "All macOS signing secrets present."
+
+      - name: Import the Developer ID signing certificate
+        if: env.HAS_SIGNING_CERT == 'true'
+        env:
+          MACOS_CERTIFICATE_BASE64: ${{ secrets.MACOS_CERTIFICATE_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          MACOS_SIGNING_IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
+        run: |
+          set -euo pipefail
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          keychain_password="$(openssl rand -hex 24)"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          echo "$MACOS_CERTIFICATE_BASE64" | base64 -d > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" \
+            -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "$keychain_password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" \
+            $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/certificate.p12"
+
+          # Prefer the exact identity if one was configured; otherwise pick the
+          # imported Developer ID Application certificate.
+          identity="${MACOS_SIGNING_IDENTITY:-}"
+          if [ -z "$identity" ]; then
+            identity=$(security find-identity -v -p codesigning "$keychain" \
+              | sed -n 's/.*"\(.*\)"/\1/p' | grep -m1 '^Developer ID Application' || true)
+          fi
+          if [ -z "$identity" ]; then
+            echo "::error::No valid 'Developer ID Application' identity in the imported certificate."
+            exit 1
+          fi
+          echo "MACOS_IDENTITY=$identity" >> "$GITHUB_ENV"
+          echo "Imported signing identity: $identity"
+
+      - name: Sign the app with the Developer ID certificate
+        if: env.HAS_SIGNING_CERT == 'true'
+        run: |
+          set -euo pipefail
+          app_path="dist/TFTHelper.app"
+          sparkle="$app_path/Contents/Frameworks/Sparkle.framework"
+          if [ -f "$sparkle/Versions/B/Autoupdate" ]; then
+            codesign --force --options runtime --timestamp \
+              --sign "$MACOS_IDENTITY" "$sparkle/Versions/B/Autoupdate"
+          fi
+          if [ -d "$sparkle/Versions/B/Updater.app" ]; then
+            codesign --force --options runtime --timestamp \
+              --sign "$MACOS_IDENTITY" "$sparkle/Versions/B/Updater.app"
+          fi
+          codesign --force --options runtime --timestamp \
+            --sign "$MACOS_IDENTITY" "$sparkle"
+          codesign --force --options runtime --timestamp \
+            --sign "$MACOS_IDENTITY" "$app_path"
+          codesign --verify --deep --strict --verbose=2 "$app_path"
+
+      - name: Notarize and staple the app
+        if: env.HAS_SIGNING_CERT == 'true'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          app_path="dist/TFTHelper.app"
+          if [ -n "${NOTARY_KEY_ID:-}" ]; then
+            printf '%s\n' "$NOTARY_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+            notary_auth=(--key "$RUNNER_TEMP/AuthKey.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID")
+          else
+            notary_auth=(--apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id "$APPLE_TEAM_ID")
+          fi
+          ditto -c -k --sequesterRsrc --keepParent "$app_path" "$RUNNER_TEMP/TFTHelper-notarize.zip"
+          xcrun notarytool submit "$RUNNER_TEMP/TFTHelper-notarize.zip" "${notary_auth[@]}" --wait
+          xcrun stapler staple "$app_path"
+          xcrun stapler validate "$app_path"
+          rm -f "$RUNNER_TEMP/TFTHelper-notarize.zip" "$RUNNER_TEMP/AuthKey.p8"
+
+      - name: Package macOS artifacts (DMG and ZIP)
+        run: |
+          set -euo pipefail
+          app_path="dist/TFTHelper.app"
+          if [ ! -d "$app_path" ]; then
+            echo "::error::macOS app bundle not found at $app_path"
+            exit 1
+          fi
+          mkdir -p dmg_staging
+          cp -R "$app_path" dmg_staging/
+          ln -s /Applications dmg_staging/Applications
+          hdiutil create -volname "TFT Helper" -srcfolder dmg_staging -ov -format UDZO "TFTHelper-macos.dmg"
+          rm -rf dmg_staging
+          ditto -c -k --sequesterRsrc --keepParent "$app_path" "TFTHelper-macos.zip"
+          echo "Packaged TFTHelper-macos.dmg and TFTHelper-macos.zip."
+
+      - name: Sign, notarize and staple the DMG
+        if: env.HAS_SIGNING_CERT == 'true'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          codesign --force --timestamp --sign "$MACOS_IDENTITY" "TFTHelper-macos.dmg"
+          if [ -n "${NOTARY_KEY_ID:-}" ]; then
+            printf '%s\n' "$NOTARY_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+            notary_auth=(--key "$RUNNER_TEMP/AuthKey.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID")
+          else
+            notary_auth=(--apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id "$APPLE_TEAM_ID")
+          fi
+          xcrun notarytool submit "TFTHelper-macos.dmg" "${notary_auth[@]}" --wait
+          xcrun stapler staple "TFTHelper-macos.dmg"
+          xcrun stapler validate "TFTHelper-macos.dmg"
+          rm -f "$RUNNER_TEMP/AuthKey.p8"
+
+      # Signs the ZIP with the Sparkle key and writes the one-item appcast the
+      # app reads from releases/latest/download/appcast.xml.
+      - name: Sign the update and write the appcast
+        if: env.HAS_UPDATER == 'true'
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          tools="$RUNNER_TEMP/sparkle"
+          archive="$RUNNER_TEMP/sparkle.tar.xz"
+          curl -sSLf -o "$archive" \
+            "https://github.com/sparkle-project/Sparkle/releases/download/${SPARKLE_VERSION}/Sparkle-${SPARKLE_VERSION}.tar.xz"
+          echo "${SPARKLE_SHA256}  $archive" | shasum -a 256 -c -
+          mkdir -p "$tools"
+          tar -xJf "$archive" -C "$tools"
+          signature=$(printf '%s' "$SPARKLE_PRIVATE_KEY" \
+            | "$tools/bin/sign_update" --ed-key-file - TFTHelper-macos.zip)
+          if ! printf '%s' "$signature" | grep -q 'sparkle:edSignature='; then
+            echo "::error::sign_update gave no signature."
+            exit 1
+          fi
+          published=$(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S +0000')
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/TFTHelper-macos.zip"
+          notes="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+          sed 's/^          //' > appcast.xml <<APPCAST
+          <?xml version="1.0" encoding="utf-8"?>
+          <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+            <channel>
+              <title>TFT Helper</title>
+              <item>
+                <title>Version ${VERSION_NAME}</title>
+                <pubDate>${published}</pubDate>
+                <sparkle:version>${VERSION_CODE}</sparkle:version>
+                <sparkle:shortVersionString>${VERSION_NAME}</sparkle:shortVersionString>
+                <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+                <sparkle:fullReleaseNotesLink>${notes}</sparkle:fullReleaseNotesLink>
+                <enclosure url="${url}" type="application/octet-stream" ${signature} />
+              </item>
+            </channel>
+          </rss>
+          APPCAST
+          rm -rf "$tools" "$archive"
+          echo "Wrote appcast.xml for ${VERSION_NAME} (${VERSION_CODE})."
+
+      - name: Determine release assets
+        id: assets
+        run: |
+          set -euo pipefail
+          files=$'TFTHelper-macos.dmg\nTFTHelper-macos.zip'
+          if [ -f appcast.xml ]; then
+            files+=$'\nappcast.xml'
+          fi
+          echo "files<<EOF" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$files" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+
+      - name: Attach macOS artifacts to the GitHub Release
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          tag_name: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          files: ${{ steps.assets.outputs.files }}
+
+      - name: Remove the signing keychain
+        if: always()
+        continue-on-error: true
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          if [ -f "$keychain" ]; then
+            security delete-keychain "$keychain"
+          fi
+          rm -f "$RUNNER_TEMP/certificate.p12"
+          rm -f "$RUNNER_TEMP/AuthKey.p8"
+          rm -f "$RUNNER_TEMP/TFTHelper-notarize.zip"

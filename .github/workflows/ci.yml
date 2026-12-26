@@ -24,6 +24,8 @@ jobs:
         run: python3 -m py_compile scripts/update_set_data.py
 
       - name: Package app bundle
+        env:
+          SPARKLE_PUBLIC_ED_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
         run: bash scripts/package_app.sh
 
       - name: Check app bundle
@@ -76,22 +78,18 @@ jobs:
           name: screenshots
           path: shots
 
+      - name: Verify packaged app
+        run: |
+          set -euo pipefail
+          app="dist/TFTHelper.app"
+          test -d "$app/Contents/Frameworks/Sparkle.framework"
+          test "$(plutil -extract SUPublicEDKey raw "$app/Contents/Info.plist")" = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+          test "$(plutil -extract SUFeedURL raw "$app/Contents/Info.plist")" = "https://github.com/Shir0o/tft-helper/releases/latest/download/appcast.xml"
+          otool -l "$app/Contents/MacOS/TFTHelperApp" | grep -q "@executable_path/../Frameworks"
+          codesign --verify --deep --strict --verbose=2 "$app"
+
       - name: Upload app bundle artifact
         uses: actions/upload-artifact@v4
         with:
           name: TFTHelper-macos
           path: dist/TFTHelper.app.zip
-
-      - name: Publish rolling latest release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if gh release view latest >/dev/null 2>&1; then
-            gh release upload latest dist/TFTHelper.app.zip --clobber
-          else
-            gh release create latest dist/TFTHelper.app.zip \
-              --target "$GITHUB_SHA" \
-              --title "Latest" \
-              --notes "Rolling latest build of TFTHelper.app from main."
-          fi

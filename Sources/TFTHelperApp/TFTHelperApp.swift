@@ -18,10 +18,13 @@ struct TFTHelperApp: App {
             CommandGroup(replacing: .appSettings) {
                 SettingsCommand(model: delegate.model)
             }
+            CommandGroup(after: .appInfo) {
+                UpdateCommand(updater: delegate.updater)
+            }
         }
 
         MenuBarExtra {
-            MenuBarMenu(model: delegate.model)
+            MenuBarMenu(model: delegate.model, updater: delegate.updater)
         } label: {
             MenuBarLabel(model: delegate.model)
         }
@@ -35,6 +38,7 @@ struct TFTHelperApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) lazy var model = AppModel(controller: RecordingController())
     private(set) lazy var builder = BuilderStore()
+    private(set) lazy var updater = AppUpdater()
 
     private var isFinishing = false
 
@@ -78,6 +82,7 @@ private struct MenuBarLabel: View {
 /// Reads no clock, so an open menu is not rebuilt every second.
 private struct MenuBarMenu: View {
     let model: AppModel
+    let updater: AppUpdater
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -90,6 +95,7 @@ private struct MenuBarMenu: View {
             openWindow(id: TFTHelperApp.windowID)
             NSApp.activate(ignoringOtherApps: true)
         }
+        UpdateCommand(updater: updater)
         Divider()
         Button("結束 TFT Helper") {
             // From the run loop rather than inside this action: while the app
@@ -105,6 +111,15 @@ private struct MenuBarMenu: View {
         case .recording: return "停止錄影"
         case .stopping: return "正在儲存錄影…"
         }
+    }
+}
+
+private struct UpdateCommand: View {
+    @ObservedObject var updater: AppUpdater
+
+    var body: some View {
+        Button("檢查更新…") { updater.checkForUpdates() }
+            .disabled(!updater.canCheckForUpdates)
     }
 }
 
