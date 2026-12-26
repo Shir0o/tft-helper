@@ -3,16 +3,17 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-swift build -c release
+swift build -c release --arch arm64
+BIN_DIR="$(swift build -c release --arch arm64 --show-bin-path)"
 
 APP_DIR="dist/TFTHelper.app"
 rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
 
-cp ".build/release/TFTHelperApp" "$APP_DIR/Contents/MacOS/TFTHelperApp"
+cp "$BIN_DIR/TFTHelperApp" "$APP_DIR/Contents/MacOS/TFTHelperApp"
 
 shopt -s nullglob
-for bundle in .build/release/*.bundle; do
+for bundle in $BIN_DIR/*.bundle; do
   cp -R "$bundle" "$APP_DIR/Contents/Resources/"
   cp -R "$bundle" "$APP_DIR/"
 done
