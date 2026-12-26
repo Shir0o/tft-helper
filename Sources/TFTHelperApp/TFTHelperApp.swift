@@ -6,6 +6,7 @@ import TFTHelperCore
 @MainActor
 struct TFTHelperApp: App {
     @StateObject private var appState = AppState()
+    @StateObject private var updater = AppUpdater()
 
     var body: some Scene {
         Window("TFT Helper", id: "helper") {
@@ -14,10 +15,19 @@ struct TFTHelperApp: App {
         }
         .defaultSize(width: 340, height: 760)
         .windowResizability(.contentSize)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") {
+                    updater.checkForUpdates()
+                }
+                .disabled(!updater.canCheckForUpdates)
+            }
+        }
 
         MenuBarExtra {
             MenuBarMenuView()
                 .environmentObject(appState)
+                .environmentObject(updater)
         } label: {
             Text(appState.menuBarTitle)
         }
@@ -27,6 +37,7 @@ struct TFTHelperApp: App {
 
 struct MenuBarMenuView: View {
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var updater: AppUpdater
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -41,6 +52,11 @@ struct MenuBarMenuView: View {
             openWindow(id: "helper")
             NSApp.activate(ignoringOtherApps: true)
         }
+
+        Button("Check for Updates…") {
+            updater.checkForUpdates()
+        }
+        .disabled(!updater.canCheckForUpdates)
 
         Divider()
 
