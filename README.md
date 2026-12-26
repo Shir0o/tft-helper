@@ -11,8 +11,33 @@ The interface is in Traditional Chinese and uses Riot's official Taiwan names.
 
 - It records only the game window, through macOS screen capture. Files stay in `~/Movies/TFTHelper`.
 - Automatic recording starts when macOS reports that the game app is open. The app can't tell TFT from other League modes this way, so automatic recording can be turned off in settings.
-- It does not connect to the League client or to any Riot service. The only network access is the update check in signed release builds.
+- It never connects to the League client, and never contacts Riot while a game is running or a recording is being made.
+- By default it contacts no Riot service at all. The only other network access is the update check in signed release builds.
+- If you turn on [post-game results](#post-game-results-optional), it asks Riot's official API for your own match after the game has quit.
 - The trait builder only counts what you enter. It gives no recommendations or in-game advice.
+
+## Post-game results (optional)
+
+Off by default. When it is on, each recording of a TFT game gets your placement, final board with stars and items, active traits, level and last round.
+
+To turn it on, open settings and enter your Riot ID (`name#tag`), your region and a personal API key from the [Riot Developer Portal](https://developer.riotgames.com). Development keys stop working after 24 hours, and the app then asks for a new one.
+
+**What it contacts, and when**
+
+- Two Riot API services, over HTTPS: `account-v1` (your Riot ID to your player ID) at `americas`, `asia` or `europe.api.riotgames.com`, and `tft-match-v1` (your recent TFT matches) at one of those or `sea.api.riotgames.com`. For Taiwan these are `asia` and `sea`.
+- Only after a recording has been saved and the game has quit, or when you press 取得戰績. If a game or a recording starts, any request under way is cancelled and the lookup continues after that game.
+- Results can take a while to appear, so the app tries up to five times over about 50 minutes, with at most 16 requests per game. It keeps trying only while the app is open; later, use the button.
+
+**What it keeps**
+
+- The key is stored in the macOS Keychain and sent only to Riot, in a request header. You can remove it in settings.
+- Match data from Riot includes all players. The app reads your own entry, discards the rest and saves the result in the recording's JSON file.
+- A placement you set by hand is never replaced.
+- It shows no augments, no legends, no win rates and no advice.
+
+A match is chosen by how much of it overlaps with the recording. If none does, as after a normal League game, nothing is added.
+
+Ad-hoc builds have no lasting signature, so macOS may ask for access to the Keychain again after every update. If you refuse, enter the key again in settings.
 
 ## Download and run
 

@@ -11,7 +11,8 @@ import TFTHelperCore
 /// library, and handles screen recording permission.
 ///
 /// The only thing it knows about the game is what macOS reports: which apps
-/// are running and which windows they have.
+/// are running and which windows they have. Results from Riot are added to
+/// finished recordings by `MatchResults`.
 @MainActor
 final class RecordingController: ObservableObject {
     enum Phase: Equatable {
@@ -38,6 +39,9 @@ final class RecordingController: ObservableObject {
             }
         }
     }
+
+    /// Called once a recording and its data are safely on disk.
+    var recordingSaved: ((Sidecar) -> Void)?
 
     var isRecording: Bool { phase == .recording }
 
@@ -164,6 +168,13 @@ final class RecordingController: ObservableObject {
         for app in NSWorkspace.shared.runningApplications where !app.isTerminated && Self.isGame(app) {
             gameLaunched(app.processIdentifier)
         }
+    }
+
+    /// Whether no game runs and nothing is being recorded, checked with macOS
+    /// right now rather than from the last notification.
+    func confirmNoGame() -> Bool {
+        refreshRunningGames()
+        return !gameRunning && phase == .idle
     }
 
     private func gameLaunched(_ processID: pid_t) {
@@ -484,7 +495,7 @@ final class RecordingController: ObservableObject {
         stampCount = 0
         phase = .idle
         // Still list the video, with the data written while recording.
-        if !isSaved { reload() }
+        if isSaved { recordingSaved?(finalSidecar) } else { reload() }
 
         afterStop(reason, completed: completed, error: outcome?.error)
     }
@@ -610,6 +621,21 @@ final class RecordingController: ObservableObject {
         change(failureMessage: "無法更新錄影資料。") { store in
             try store.update(matchID: s.matchId) { $0.placement = p }
         }
+    }
+
+    /// Adds Riot's result to all files of one game.
+    func addResult(_ match: OwnMatch, to matchIDs: [String]) async throws {
+        let snapshot = try await library.run { store in
+            for matchID in matchIDs {
+                do {
+                    try store.update(matchID: matchID) { $0.add(match) }
+                } catch SidecarStoreError.notFound {
+                    // Deleted meanwhile.
+                }
+            }
+            return try RecordingLibrary.snapshot(of: store)
+        }
+        show(snapshot, excluding: active?.sidecar.matchId)
     }
 
     func delete(_ s: Sidecar) {
