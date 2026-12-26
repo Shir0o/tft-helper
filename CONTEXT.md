@@ -25,3 +25,5 @@
 **Recording** — A capture of every game using the hardware encoder, with **stamps**.
 
 **Stamp** — A timestamped marker on a recording (manual hotkey or automatic event).
+
+**Sidecar** — The machine-readable JSON file paired with each **Recording**, holding match timestamps, LCU placement, `TFT-MATCH-V1` summary (final board, items, traits, `last_round`), and manual **Stamp** timestamps for post-game AI review.
