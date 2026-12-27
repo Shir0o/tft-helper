@@ -4,6 +4,13 @@ on:
   pull_request:
   push:
     branches: [main]
+  # release.yml waits for this before it builds the app.
+  workflow_call:
+    inputs:
+      ref:
+        description: Tag to check, e.g. refs/tags/v1.0.0
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -13,6 +20,9 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Empty outside a release, which checks out the triggering commit.
+          ref: ${{ inputs.ref }}
 
       - name: Build
         run: swift build
