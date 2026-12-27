@@ -72,6 +72,7 @@ struct SettingsView: View {
                 Text("開始對戰時自動錄影").ui(14, .medium)
             }
             .toggleStyle(.switch)
+            note("會查看 TFT 在這台 Mac 上的記錄檔，得知對戰何時開始和結束。不會保存或傳送其中的內容。")
             Stepper(value: $limit, in: 1...200) {
                 Text("最多保留 \(limit) 場").ui(14, .medium, digits: true)
             }

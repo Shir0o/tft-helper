@@ -10,10 +10,12 @@ The interface is in Traditional Chinese and uses Riot's official Taiwan names.
 ## What it does and doesn't touch
 
 - It records only the game window, through macOS screen capture. Files stay in `~/Movies/TFTHelper`.
-- Automatic recording starts when macOS reports that the game app is open. The app can't tell TFT from other League modes this way, so automatic recording can be turned off in settings.
-- It never connects to the League client, and never contacts Riot while a game is running or a recording is being made.
+- Automatic recording starts when a match starts and stops when you leave it. It can be turned off in settings.
+  - **TFT's own app** (since patch 18.7) keeps the lobby and the match in one window, so the helper reads TFT's log on your Mac, `~/Library/Logs/TFT/TFT.log`, every 3 seconds while TFT is open. It looks only for the lines about joining and leaving a match, changes nothing, and keeps and sends nothing from the log.
+  - **League of Legends** opens a separate app for each match, and macOS reports when that app opens and closes. The helper can't tell the League modes apart, so it records all of them.
+- It never connects to the TFT or League client, and never contacts Riot while a match is on or a recording is being made.
 - By default it contacts no Riot service at all. The only other network access is the update check in signed release builds.
-- If you turn on [post-game results](#post-game-results-optional), it asks Riot's official API for your own match after the game has quit.
+- If you turn on [post-game results](#post-game-results-optional), it asks Riot's official API for your own match after the match is over.
 - The trait builder only counts what you enter. It gives no recommendations or in-game advice.
 
 ## Post-game results (optional)
@@ -25,7 +27,7 @@ To turn it on, open settings and enter your Riot ID (`name#tag`), your region an
 **What it contacts, and when**
 
 - Two Riot API services, over HTTPS: `account-v1` (your Riot ID to your player ID) at `americas`, `asia` or `europe.api.riotgames.com`, and `tft-match-v1` (your recent TFT matches) at one of those or `sea.api.riotgames.com`. For Taiwan these are `asia` and `sea`.
-- Only after a recording has been saved and the game has quit, or when you press 取得戰績. If a game or a recording starts, any request under way is cancelled and the lookup continues after that game.
+- Only after a recording has been saved and you have left the match, or when you press 取得戰績. If a match or a recording starts, any request under way is cancelled and the lookup continues after that game.
 - Results can take a while to appear, so the app tries up to five times over about 50 minutes, with at most 16 requests per game. It keeps trying only while the app is open; later, use the button.
 
 **What it keeps**
