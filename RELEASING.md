@@ -8,23 +8,57 @@ The release pipeline ships macOS builds to GitHub Releases:
 
 ## How a release happens
 
-1. Merge the work you want to ship to `main`.
-2. Tag the merge commit with a plain semantic version:
-
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
-
-   The tag is the only trigger. It must be `vMAJOR.MINOR.PATCH`; anything else fails the workflow before a build starts.
-3. `.github/workflows/release.yml` fires:
-   - **Create the GitHub Release** — publishes `v1.0.0` (not a draft) with generated notes. The build
+1. Merge the work you want to ship to `main`, with [titles release-please can read](#pull-request-titles).
+2. `.github/workflows/release-please.yml` opens a release pull request, or updates the open one. It
+   sets the next version in `.release-please-manifest.json` and adds to `CHANGELOG.md`. Nothing is
+   released yet.
+3. Merge the release pull request when you want to release. That makes the `vMAJOR.MINOR.PATCH` tag
+   and the GitHub Release, and calls `.github/workflows/release.yml`:
+   - **Create the GitHub Release** — keeps the release and notes that release-please made. The build
      number is derived from the tag (`major*10000 + minor*100 + patch`, e.g. `v1.0.0` → `10000`)
      and is never stored in source.
    - **macOS** — runs `scripts/package_app.sh` with the tag's version, optionally signs and notarizes
      the app with a Developer ID certificate, builds `TFTHelper-macos.dmg` and `TFTHelper-macos.zip`,
      optionally signs the ZIP with the Sparkle key and writes `appcast.xml`, then attaches the
      artifacts to the GitHub Release.
+
+If a build fails, open the failed run and choose **Re-run failed jobs**.
+
+### One-time setting
+
+release-please uses the built-in `GITHUB_TOKEN`, so it needs no secret. It does need
+**Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve
+pull requests** to be on. Without it, the Release Please run fails and no release pull request opens.
+
+GitHub doesn't run CI by itself on a pull request opened with `GITHUB_TOKEN`. The release pull
+request changes only `CHANGELOG.md` and `.release-please-manifest.json`, and CI has already run on
+`main` for the rest.
+
+### Pull request titles
+
+`.github/workflows/pr-title-lint.yml` checks that each title starts with one of these, followed by a
+lowercase subject, e.g. `fix: stop recording when the match ends`:
+
+| Prefix | Effect |
+| ------ | ------ |
+| `feat:` | Minor version, listed under "Features" |
+| `fix:`, `perf:`, `refactor:` | Patch version, listed under "Bug Fixes", "Performance" or "Refactoring" |
+| `docs:`, `test:`, `build:`, `ci:`, `chore:`, `revert:` | Not listed, and no release |
+
+A `!` before the colon, e.g. `feat!:`, makes it a major version.
+
+### Releasing by hand
+
+Pushing a tag still works:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+It must be `vMAJOR.MINOR.PATCH`; anything else fails the workflow before a build starts. The release
+gets generated notes. Set the same version in `.release-please-manifest.json` afterwards, so the next
+release pull request counts from it.
 
 ## Required GitHub secrets and variables
 
@@ -218,8 +252,6 @@ None of the updater steps run unless the signing certificate, `SPARKLE_PRIVATE_K
 
 ## Notes and limitations
 
-- **No release-please yet.** Version bumps and tags are manual. A tag push is the whole release
-  trigger.
 - **Tags are data.** The tag reaches shell steps through `TAG`/`VERSION_*` environment variables
   and is validated as `vMAJOR.MINOR.PATCH` before use.
 - **Pre-release tags** (`-rc`, `-beta`) are not special-cased yet; don't tag them.
