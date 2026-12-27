@@ -1,7 +1,7 @@
 import Accessibility
 import SwiftUI
 
-/// Recording state and controls, shown above every tab.
+/// Recording state and controls, shown above the recordings.
 struct TopBar: View {
     let model: AppModel
     @Environment(\.palette) private var palette

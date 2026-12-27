@@ -3,26 +3,6 @@ import Foundation
 import Observation
 import TFTHelperCore
 
-enum MainTab: CaseIterable, Identifiable {
-    case recordings, builder
-
-    var id: Self { self }
-
-    var title: String {
-        switch self {
-        case .recordings: return "錄影"
-        case .builder: return "羈絆組陣"
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .recordings: return "film.stack"
-        case .builder: return "hexagon"
-        }
-    }
-}
-
 /// Mirrors `RecordingController` one property at a time.
 ///
 /// The controller is an `ObservableObject`, so observing it directly would
@@ -34,7 +14,6 @@ final class AppModel {
     let controller: RecordingController
     let results: MatchResults
 
-    var selectedTab: MainTab = .recordings
     var isShowingSettings = false
 
     private(set) var phase: RecordingController.Phase = .idle
@@ -55,14 +34,15 @@ final class AppModel {
         self.controller = controller
         results = MatchResults(controller: controller)
         retentionLimit = controller.retentionLimit
-        // Launch argument used by CI to screenshot a tab: -startTab builder
-        if UserDefaults.standard.string(forKey: "startTab") == "builder" { selectedTab = .builder }
         subscribe()
     }
 
     private func subscribe() {
         controller.$phase.removeDuplicates()
-            .sink { [weak self] in self?.phaseChanged(to: $0) }
+            .sink { [weak self] in
+                self?.phase = $0
+                self?.updateResultsBlock()
+            }
             .store(in: &subscriptions)
         controller.$elapsedSeconds.map { Int(max(0, $0)) }.removeDuplicates()
             .sink { [weak self] in self?.elapsedSeconds = $0 }
@@ -94,20 +74,6 @@ final class AppModel {
     }
 
     // MARK: - Follow the game
-
-    /// Shows the builder when a recording starts and the recordings when it
-    /// ends. Nothing else ever changes the tab except the user.
-    private func phaseChanged(to new: RecordingController.Phase) {
-        let old = phase
-        phase = new
-        updateResultsBlock()
-        let wasActive = Self.isActive(old)
-        if !wasActive && new == .recording {
-            selectedTab = .builder
-        } else if wasActive && !Self.isActive(new) {
-            selectedTab = .recordings
-        }
-    }
 
     /// Runs in the same moment as the change, so a game that starts cancels
     /// any request to Riot at once.
