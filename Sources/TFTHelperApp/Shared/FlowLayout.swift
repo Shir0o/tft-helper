@@ -1,42 +1,5 @@
 import SwiftUI
 
-/// Pointy-top hexagon that fills its rect.
-struct HexShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        Path { path in
-            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.25))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.75))
-            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.75))
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.25))
-            path.closeSubpath()
-        }
-    }
-}
-
-/// Places its subviews as a honeycomb and shrinks the hexes to fit the width.
-struct HoneycombLayout: Layout {
-    var geometry: HoneycombGeometry
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        geometry.totalSize(hexWidth: geometry.hexWidth(fitting: proposal.width))
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let width = geometry.hexWidth(fitting: bounds.width)
-        let size = geometry.hexSize(width: width)
-        for (index, subview) in subviews.enumerated() {
-            let origin = geometry.origin(of: index, hexWidth: width)
-            subview.place(
-                at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
-                anchor: .topLeading,
-                proposal: ProposedViewSize(size)
-            )
-        }
-    }
-}
-
 /// Left-aligned wrapping row, used for the trait chips.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6

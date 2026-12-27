@@ -9,9 +9,6 @@ import Foundation
 ///
 /// Timeline: the first written frame is second 0, and every later frame is
 /// placed by its distance from that one. Not thread safe: use one serial queue.
-///
-/// There is no chapter track. AVFoundation doesn't accept timed metadata in an
-/// MP4, so stamps live in the sidecar only, measured on this same timeline.
 public final class MovieWriter: @unchecked Sendable {
     public struct Outcome: Sendable {
         /// The file was finalized normally.
@@ -100,7 +97,7 @@ public final class MovieWriter: @unchecked Sendable {
     }
 
     /// Finalizes the file. The last frame is held until `hostTime`, so the
-    /// duration covers stamps made while the picture didn't change. A file
+    /// duration covers the time after the picture stopped changing. A file
     /// without frames is removed.
     public func finish(at hostTime: CMTime, completion: @escaping @Sendable (Outcome) -> Void) {
         guard !finished else {

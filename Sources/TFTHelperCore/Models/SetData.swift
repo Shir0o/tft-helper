@@ -2,7 +2,7 @@ import Foundation
 
 public struct TFTChampion: Codable, Identifiable, Hashable, Sendable {
     public let id: String
-    /// English name, used for search.
+    /// English name, a second way to match Riot's IDs.
     public let name: String
     /// Official Traditional Chinese (Taiwan) name.
     public let nameZh: String
@@ -20,7 +20,7 @@ public struct TFTTrait: Codable, Identifiable, Hashable, Sendable {
     /// Ascending.
     public let breakpoints: [Int]
     public let hasEmblem: Bool
-    /// A band (origin) shared by several champions, which Sona can join.
+    /// A band (origin) shared by several champions.
     public let isBand: Bool
     public let image: String
 
@@ -34,8 +34,6 @@ public struct SetData: Codable, Sendable {
     public let patch: String
     public let champions: [TFTChampion]
     public let traits: [TFTTrait]
-
-    public static let collabTraitID = "DA_Collab19"
 
     /// Loads the bundled `set19.json` resource.
     public static func loadBundled() throws -> SetData {

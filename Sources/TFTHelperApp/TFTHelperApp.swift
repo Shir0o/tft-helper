@@ -9,7 +9,7 @@ struct TFTHelperApp: App {
 
     var body: some Scene {
         Window("TFT Helper", id: Self.windowID) {
-            RootView(model: delegate.model, builder: delegate.builder)
+            RootView(model: delegate.model)
                 .frame(minWidth: 380, maxWidth: .infinity, minHeight: 620, maxHeight: .infinity)
         }
         .defaultSize(width: 420, height: 900)
@@ -37,7 +37,6 @@ struct TFTHelperApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) lazy var model = AppModel(controller: RecordingController())
-    private(set) lazy var builder = BuilderStore()
     private(set) lazy var updater = AppUpdater()
 
     private var isFinishing = false
@@ -88,8 +87,6 @@ private struct MenuBarMenu: View {
     var body: some View {
         Button(recordTitle) { model.controller.toggleRecording() }
             .disabled(model.phase == .stopping)
-        Button("加標記（⌘⇧M）") { model.controller.dropStamp() }
-            .disabled(!model.isRecording)
         Divider()
         Button("打開 TFT Helper") {
             openWindow(id: TFTHelperApp.windowID)

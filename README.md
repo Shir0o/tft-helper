@@ -1,9 +1,6 @@
 # tft-helper
 
-A small native macOS app for Teamfight Tactics that does two things:
-
-- **錄影 (recordings):** a lightweight local recorder for the game window, with timestamped markers.
-- **羈絆組陣 (trait builder):** pick champions and see which Set 19 traits they activate. Placing them on the board is optional.
+A small native macOS recorder for Teamfight Tactics. It records the game window locally with little load on the Mac. To review a game with another tool, 拷貝路徑 copies the paths of its video and its data file (times, placement and result).
 
 The interface is in Traditional Chinese and uses Riot's official Taiwan names.
 
@@ -16,7 +13,7 @@ The interface is in Traditional Chinese and uses Riot's official Taiwan names.
 - It never connects to the TFT or League client, and never contacts Riot while a match is on or a recording is being made.
 - By default it contacts no Riot service at all. The only other network access is the update check in signed release builds.
 - If you turn on [post-game results](#post-game-results-optional), it asks Riot's official API for your own match after the match is over.
-- The trait builder only counts what you enter. It gives no recommendations or in-game advice.
+- It gives no recommendations or in-game advice.
 
 ## Post-game results (optional)
 

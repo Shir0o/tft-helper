@@ -63,9 +63,6 @@ jobs:
           mkdir -p shots
           BIN=dist/TFTHelper.app/Contents/MacOS/TFTHelperApp
           test -x "$BIN" || BIN=$(find dist/TFTHelper.app/Contents/MacOS -type f | head -1)
-          # A sample team, so the trait builder has something to show.
-          TEAM='{"positions":{"DA_Gragas19":{"row":0,"col":2},"DA_Leona19":{"row":0,"col":3},"DA_Taric19":{"row":0,"col":4},"DA_Zoe19":{"row":3,"col":1},"DA_Graves19":{"row":3,"col":5},"DA_Sona19":{"row":3,"col":3}},"collab":["DA_Graves19"],"emblems":{},"stars":{"DA_Gragas19":3},"sonaBand":"DA_OceanSong19","size":8}'
-          defaults write com.shir0o.tft-helper builderTeam -data "$(printf '%s' "$TEAM" | xxd -p | tr -d '\n')"
           shoot() {
             name=$1; shift
             "$BIN" "$@" > "shots/$name.log" 2>&1 &
@@ -80,10 +77,35 @@ jobs:
             kill "$pid"
             wait "$pid" || true
           }
+          shoot empty
+          # A sample game, so the list and its result have something to show.
+          # It has a mark (stamps), as files from older versions can.
+          SAMPLE="$HOME/Movies/TFTHelper/sample.json"
+          mkdir -p "$(dirname "$SAMPLE")"
+          cat > "$SAMPLE" <<'JSON'
+          {
+            "matchId": "sample", "gameId": "sample", "starred": true, "placement": 2,
+            "startedAt": "2026-01-01T12:00:00Z", "endedAt": "2026-01-01T12:34:00Z", "durationSeconds": 2040,
+            "stamps": [{"id": "00000000-0000-0000-0000-000000000001", "timestampSeconds": 754}],
+            "riotMatchSummary": {
+              "level": 8, "lastRound": 33, "placement": 2, "items": [],
+              "finalBoard": [
+                {"characterId": "TFT19_Gragas", "tier": 3, "items": ["TFT_Item_WarmogsArmor"]},
+                {"characterId": "TFT19_Leona", "tier": 2, "items": []},
+                {"characterId": "TFT19_Zoe", "tier": 2, "items": []}
+              ],
+              "traits": [
+                {"name": "TFT19_KDA", "numUnits": 3, "tierCurrent": 1, "style": 1},
+                {"name": "TFT19_OceanSong", "numUnits": 5, "tierCurrent": 2, "style": 2}
+              ]
+            }
+          }
+          JSON
           shoot recordings
-          shoot builder -startTab builder
           defaults write -g AppleInterfaceStyle Dark
-          shoot builder-dark -startTab builder
+          shoot recordings-dark
+          # The next step needs an empty folder.
+          rm "$SAMPLE"
 
       - name: Record a match with a stand-in for TFT
         run: bash scripts/check_auto_record.sh

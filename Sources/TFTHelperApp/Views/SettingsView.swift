@@ -33,8 +33,6 @@ struct SettingsView: View {
                 .accessibilityAddTraits(.isHeader)
             recordingSection
             Divider()
-            hotkeySection
-            Divider()
             resultsSection
             Divider()
             aboutSection
@@ -77,13 +75,6 @@ struct SettingsView: View {
                 Text("最多保留 \(limit) 場").ui(14, .medium, digits: true)
             }
             note("超過時會刪除最舊的錄影。加星號的錄影永遠不會自動刪除。")
-        }
-    }
-
-    private var hotkeySection: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("全域快捷鍵 ⌘⇧M").ui(14, .medium)
-            note("錄影時在遊戲中按下，就會在目前的時間加標記。")
         }
     }
 

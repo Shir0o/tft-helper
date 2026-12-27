@@ -81,14 +81,28 @@ struct TraitIcon: View {
     }
 }
 
+/// Pointy-top hexagon that fills its rect.
+struct HexShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.25))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.75))
+            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.75))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.25))
+            path.closeSubpath()
+        }
+    }
+}
+
 /// Champion art in a hexagon with a cost-coloured edge.
 struct HexPortrait: View {
     let champion: TFTChampion
-    var edge: Color?
 
     var body: some View {
         ZStack {
-            HexShape().fill(edge ?? Palette.cost(champion.cost))
+            HexShape().fill(Palette.cost(champion.cost))
             PortraitImage(champion: champion)
                 .clipShape(HexShape())
                 .scaleEffect(0.9)

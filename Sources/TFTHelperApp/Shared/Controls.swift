@@ -79,48 +79,6 @@ private struct FocusRing: ViewModifier {
     }
 }
 
-// MARK: - Stepper
-
-/// "− 9 +" as in the mockups, with real buttons and spoken names.
-struct CountStepper: View {
-    let name: String
-    let display: String
-    let canDecrease: Bool
-    let canIncrease: Bool
-    let height: CGFloat
-    let change: (Int) -> Void
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        HStack(spacing: 0) {
-            stepButton("minus", label: "\(name)減一", delta: -1, enabled: canDecrease)
-            Text(display)
-                .ui(15, .bold, digits: true)
-                .lineLimit(1)
-                .fixedSize()
-                .frame(minWidth: 24)
-                .accessibilityLabel("\(name) \(display)")
-            stepButton("plus", label: "\(name)加一", delta: 1, enabled: canIncrease)
-        }
-        .foregroundStyle(palette.text)
-        .background(palette.control, in: RoundedRectangle(cornerRadius: 10))
-    }
-
-    private func stepButton(_ symbol: String, label: String, delta: Int, enabled: Bool) -> some View {
-        Button {
-            change(delta)
-        } label: {
-            Image(systemName: symbol)
-                .ui(13, .bold)
-                .frame(width: 14)
-        }
-        .buttonStyle(FilledButtonStyle(fill: .clear, foreground: palette.text, height: height, horizontalPadding: 9))
-        .disabled(!enabled)
-        .accessibilityLabel(label)
-        .help(label)
-    }
-}
-
 // MARK: - Menu label
 
 /// Label for menus that look like the mockup's select boxes.

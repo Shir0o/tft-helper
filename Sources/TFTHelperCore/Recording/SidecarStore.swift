@@ -2,18 +2,11 @@ import Foundation
 
 // MARK: - Sidecar schema
 
+/// A mark from an older version, which could add them while recording.
 public struct Stamp: Codable, Identifiable, Hashable, Sendable {
     public let id: UUID
     public let timestampSeconds: Double
     public let label: String?
-
-    public var timestamp: Double { timestampSeconds }
-
-    public init(timestampSeconds: Double, label: String? = nil, id: UUID = UUID()) {
-        self.id = id
-        self.timestampSeconds = timestampSeconds
-        self.label = label
-    }
 }
 
 public struct RiotFinalUnit: Codable, Hashable, Sendable {
@@ -86,7 +79,9 @@ public struct Sidecar: Codable, Identifiable, Hashable, Sendable {
     public var endedAt: Date?
     public var durationSeconds: Double
     public var placement: Int?
-    public var stamps: [Stamp]
+    /// Only in files from older versions. Kept so that saving such a file
+    /// again doesn't lose its marks; nothing new is added.
+    public let stamps: [Stamp]?
     public var riotMatchSummary: RiotMatchSummary?
     public var starred: Bool
 
@@ -103,7 +98,6 @@ public struct Sidecar: Codable, Identifiable, Hashable, Sendable {
         endedAt: Date? = nil,
         durationSeconds: Double = 0,
         placement: Int? = nil,
-        stamps: [Stamp] = [],
         riotMatchSummary: RiotMatchSummary? = nil,
         starred: Bool = false
     ) {
@@ -113,7 +107,7 @@ public struct Sidecar: Codable, Identifiable, Hashable, Sendable {
         self.endedAt = endedAt
         self.durationSeconds = durationSeconds
         self.placement = placement
-        self.stamps = stamps
+        stamps = nil
         self.riotMatchSummary = riotMatchSummary
         self.starred = starred
     }
@@ -138,7 +132,7 @@ public struct Sidecar: Codable, Identifiable, Hashable, Sendable {
         self.endedAt = try container.decodeIfPresent(Date.self, forKey: .endedAt)
         self.durationSeconds = try container.decodeIfPresent(Double.self, forKey: .durationSeconds) ?? 0
         self.placement = try container.decodeIfPresent(Int.self, forKey: .placement)
-        self.stamps = try container.decodeIfPresent([Stamp].self, forKey: .stamps) ?? []
+        self.stamps = try container.decodeIfPresent([Stamp].self, forKey: .stamps)
         self.riotMatchSummary = try container.decodeIfPresent(RiotMatchSummary.self, forKey: .riotMatchSummary)
         self.starred = try container.decodeIfPresent(Bool.self, forKey: .starred) ?? false
     }
@@ -254,18 +248,6 @@ public final class SidecarStore {
         try mutate(&sidecar)
         try write(sidecar)
         return sidecar
-    }
-
-    @discardableResult
-    public func appendStamp(
-        matchID: String,
-        timestampSeconds: Double,
-        label: String? = nil
-    ) throws -> Sidecar {
-        let stamp = Stamp(timestampSeconds: timestampSeconds, label: label)
-        return try update(matchID: matchID) { sidecar in
-            sidecar.stamps.append(stamp)
-        }
     }
 
     @discardableResult

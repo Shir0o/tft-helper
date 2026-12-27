@@ -219,7 +219,7 @@ private enum MatchDisplay {
         let trait: TFTTrait?
         let name: String
         let count: Int
-        let tier: TraitCount.Tier
+        let tier: TraitTier
     }
 
     /// Strongest first: by stars, then by cost.
@@ -258,7 +258,7 @@ private enum MatchDisplay {
             }
     }
 
-    private static func tier(_ summary: RiotTraitSummary, _ trait: TFTTrait?) -> TraitCount.Tier {
+    private static func tier(_ summary: RiotTraitSummary, _ trait: TFTTrait?) -> TraitTier {
         if trait?.isUnique == true { return .unique }
         switch summary.style ?? 1 {
         case ...1: return .bronze

@@ -35,7 +35,7 @@ struct RecordingsView: View {
             Button("刪除", role: .destructive) { model.controller.delete(sidecar) }
             Button("取消", role: .cancel) {}
         } message: { sidecar in
-            Text("\(RecordingRow.dateText(sidecar)) 的影片和標記會永久刪除，無法復原。")
+            Text("\(RecordingRow.dateText(sidecar)) 的影片和資料會永久刪除，無法復原。")
         }
     }
 
@@ -95,10 +95,10 @@ private struct RecordingsEmpty: View {
     }
 
     private var explanation: String {
-        let stamps = "錄影時按 ⌘⇧M 可以加標記。影片只存在這台 Mac 上。"
+        let storage = "影片只存在這台 Mac 上。"
         return autoRecord
-            ? "對戰開始時會自動錄下遊戲視窗，結束後自動停止。也可以按上方的「開始錄影」。\n\(stamps)"
-            : "自動錄影已關閉。按上方的「開始錄影」手動錄影，或到設定重新開啟自動錄影。\n\(stamps)"
+            ? "對戰開始時會自動錄下遊戲視窗，結束後自動停止。也可以按上方的「開始錄影」。\n\(storage)"
+            : "自動錄影已關閉。按上方的「開始錄影」手動錄影，或到設定重新開啟自動錄影。\n\(storage)"
     }
 }
 
