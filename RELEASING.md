@@ -13,14 +13,15 @@ The release pipeline ships macOS builds to GitHub Releases:
    sets the next version in `.release-please-manifest.json` and adds to `CHANGELOG.md`. Nothing is
    released yet.
 3. Merge the release pull request when you want to release. That makes the `vMAJOR.MINOR.PATCH` tag
-   and the GitHub Release, and calls `.github/workflows/release.yml`:
-   - **Create the GitHub Release** — keeps the release and notes that release-please made. The build
-     number is derived from the tag (`major*10000 + minor*100 + patch`, e.g. `v1.0.0` → `10000`)
-     and is never stored in source.
+   and a draft GitHub Release, and calls `.github/workflows/release.yml`:
+   - **Create the GitHub Release** — keeps the draft release and notes that release-please made.
+     The build number is derived from the tag (`major*10000 + minor*100 + patch`, e.g. `v1.0.0` →
+     `10000`) and is never stored in source.
    - **macOS** — runs `scripts/package_app.sh` with the tag's version, optionally signs and notarizes
      the app with a Developer ID certificate, builds `TFTHelper-macos.dmg` and `TFTHelper-macos.zip`,
      optionally signs the ZIP with the Sparkle key and writes `appcast.xml`, then attaches the
-     artifacts to the GitHub Release.
+     artifacts and publishes the GitHub Release so `releases/latest/download/appcast.xml` never
+     404s while the build is running.
 
 If a build fails, open the failed run and choose **Re-run failed jobs**.
 

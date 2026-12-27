@@ -79,7 +79,7 @@ jobs:
         with:
           tag_name: ${{ env.TAG }}
           name: ${{ env.TAG }}
-          draft: false
+          draft: true
           prerelease: false
           generate_release_notes: ${{ steps.notes.outputs.generate }}
 
@@ -341,11 +341,13 @@ jobs:
           printf '%s\n' "$files" >> "$GITHUB_OUTPUT"
           echo "EOF" >> "$GITHUB_OUTPUT"
 
-      - name: Attach macOS artifacts to the GitHub Release
+      - name: Attach macOS artifacts and publish the GitHub Release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           tag_name: ${{ env.TAG }}
           token: ${{ secrets.GITHUB_TOKEN }}
+          draft: false
+          make_latest: true
           files: ${{ steps.assets.outputs.files }}
 
       - name: Remove the signing keychain
