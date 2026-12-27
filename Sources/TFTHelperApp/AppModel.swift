@@ -19,7 +19,6 @@ final class AppModel {
     private(set) var phase: RecordingController.Phase = .idle
     /// Only the clock and the menu bar title may read this.
     private(set) var elapsedSeconds = 0
-    private(set) var stampCount = 0
     private(set) var gameRunning = false
     private(set) var recordings: [Sidecar] = []
     private(set) var diskUsageBytes: Int64 = 0
@@ -46,9 +45,6 @@ final class AppModel {
             .store(in: &subscriptions)
         controller.$elapsedSeconds.map { Int(max(0, $0)) }.removeDuplicates()
             .sink { [weak self] in self?.elapsedSeconds = $0 }
-            .store(in: &subscriptions)
-        controller.$stampCount.removeDuplicates()
-            .sink { [weak self] in self?.stampCount = $0 }
             .store(in: &subscriptions)
         controller.$gameRunning.removeDuplicates()
             .sink { [weak self] in

@@ -87,8 +87,6 @@ private struct MenuBarMenu: View {
     var body: some View {
         Button(recordTitle) { model.controller.toggleRecording() }
             .disabled(model.phase == .stopping)
-        Button("加標記（⌘⇧M）") { model.controller.dropStamp() }
-            .disabled(!model.isRecording)
         Divider()
         Button("打開 TFT Helper") {
             openWindow(id: TFTHelperApp.windowID)

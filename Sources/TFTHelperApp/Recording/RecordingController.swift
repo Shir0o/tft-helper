@@ -7,8 +7,8 @@ import Foundation
 import ScreenCaptureKit
 import TFTHelperCore
 
-/// Owns recording: starts and stops with the game, keeps the stamps and the
-/// library, and handles screen recording permission.
+/// Owns recording: starts and stops with the game, keeps the library, and
+/// handles screen recording permission.
 ///
 /// It knows about the game what macOS reports, which apps are running and which
 /// windows they have, and from `TFTMatchWatcher` whether a TFT match is on.
@@ -22,7 +22,6 @@ final class RecordingController: ObservableObject {
     @Published private(set) var phase: Phase = .idle
     @Published private(set) var startedAt: Date?
     @Published private(set) var elapsedSeconds: TimeInterval = 0
-    @Published private(set) var stampCount = 0
     /// A match is on. TFT or League being open in the lobby doesn't count.
     @Published private(set) var gameRunning = false
     @Published private(set) var recordings: [Sidecar] = []
@@ -57,7 +56,7 @@ final class RecordingController: ObservableObject {
         let target: CaptureTarget
         /// Host time of second 0 of the video.
         let firstFrameTime: CMTime
-        var sidecar: Sidecar
+        let sidecar: Sidecar
 
         var seconds: Double {
             max(0, CMTimeSubtract(ScreenRecorder.now, firstFrameTime).seconds)
@@ -87,7 +86,6 @@ final class RecordingController: ObservableObject {
     private var startTask: Task<Void, Never>?
     private var startIsAutomatic = false
     private var stopTask: Task<Void, Never>?
-    private var hotkey: GlobalHotkey?
     private var timer: Timer?
     private var activityToken: NSObjectProtocol?
     private var observers: [NSObjectProtocol] = []
@@ -370,7 +368,6 @@ final class RecordingController: ObservableObject {
         errorMessage = nil
         startedAt = recording.sidecar.startedAt
         elapsedSeconds = recording.seconds
-        stampCount = 0
         needsScreenPermission = false
         wokeAt = nil
         phase = .recording
@@ -382,15 +379,6 @@ final class RecordingController: ObservableObject {
             options: .userInitiatedAllowingIdleSystemSleep,
             reason: "Recording the game window"
         )
-        // Registered only while recording, so ⌘⇧M works normally in other apps
-        // the rest of the time.
-        hotkey = GlobalHotkey()
-        hotkey?.handler = { [weak self] in
-            MainActor.assumeIsolated { self?.dropStamp() }
-        }
-        if hotkey == nil {
-            errorMessage = "快捷鍵 ⌘⇧M 目前無法使用，仍可用按鈕加上標記。"
-        }
         let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
@@ -403,20 +391,12 @@ final class RecordingController: ObservableObject {
 
     // MARK: - While recording
 
-    func dropStamp() {
-        guard phase == .recording, var active else { return }
-        active.sidecar.stamps.append(Stamp(timestampSeconds: active.seconds))
-        self.active = active
-        stampCount = active.sidecar.stamps.count
-        saveActiveSidecar()
-    }
-
-    /// Written at the start and on every stamp, so a crash loses nothing.
+    /// Written at the start, so a crash doesn't lose the recording.
     private func saveActiveSidecar() {
         guard let sidecar = active?.sidecar else { return }
         library.run { try $0.write(sidecar) } completion: { [weak self] result in
             if case .failure = result {
-                self?.errorMessage = "無法儲存錄影資料與標記。請檢查磁碟空間與「影片」檔案夾的權限。"
+                self?.errorMessage = "無法儲存錄影資料。請檢查磁碟空間與「影片」檔案夾的權限。"
             }
         }
     }
@@ -474,7 +454,6 @@ final class RecordingController: ObservableObject {
         let endTime = ScreenRecorder.now
         timer?.invalidate()
         timer = nil
-        hotkey = nil
         if case .manual = reason { isPausedForGame = gameRunning }
         if case .failed(.stoppedByUser) = reason { isPausedForGame = gameRunning }
         stopTask = Task { [weak self] in
@@ -520,7 +499,6 @@ final class RecordingController: ObservableObject {
         stopTask = nil
         startedAt = nil
         elapsedSeconds = 0
-        stampCount = 0
         phase = .idle
         // Still list the video, with the data written while recording.
         if isSaved { recordingSaved?(finalSidecar) } else { reload() }

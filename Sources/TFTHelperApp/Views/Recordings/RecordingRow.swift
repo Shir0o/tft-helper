@@ -43,19 +43,12 @@ struct RecordingRow: View {
             Text(Self.dateText(sidecar))
                 .ui(14, .bold)
                 .foregroundStyle(palette.text)
-            Text("\(Formatting.duration(sidecar.durationSeconds))，\(sidecar.stamps.count) 個標記")
+            Text(Formatting.duration(sidecar.durationSeconds))
                 .ui(13)
                 .foregroundStyle(palette.secondary)
-                .help(stampTimes)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.85)
-    }
-
-    private var stampTimes: String {
-        guard !sidecar.stamps.isEmpty else { return "沒有標記" }
-        let times = sidecar.stamps.map { Formatting.clock(Int($0.timestampSeconds)) }
-        return "標記：" + times.joined(separator: "、")
     }
 
     private var starButton: some View {
@@ -143,7 +136,7 @@ private struct RecordingActions: View {
             secondary("在 Finder 顯示", help: "在 Finder 顯示檔案") {
                 controller.revealInFinder(sidecar)
             }
-            secondary(showsCopied ? "已拷貝" : "拷貝路徑", help: "拷貝影片和標記檔的路徑") {
+            secondary(showsCopied ? "已拷貝" : "拷貝路徑", help: "拷貝影片和資料檔的路徑") {
                 controller.copyPaths(sidecar)
                 showsCopied = true
                 copies += 1

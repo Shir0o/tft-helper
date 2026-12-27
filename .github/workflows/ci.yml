@@ -79,6 +79,7 @@ jobs:
           }
           shoot empty
           # A sample game, so the list and its result have something to show.
+          # It has a mark (stamps), as files from older versions can.
           SAMPLE="$HOME/Movies/TFTHelper/sample.json"
           mkdir -p "$(dirname "$SAMPLE")"
           cat > "$SAMPLE" <<'JSON'

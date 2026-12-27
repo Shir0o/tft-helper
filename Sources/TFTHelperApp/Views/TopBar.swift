@@ -1,4 +1,3 @@
-import Accessibility
 import SwiftUI
 
 /// Recording state and controls, shown above the recordings.
@@ -10,9 +9,6 @@ struct TopBar: View {
         HStack(spacing: 6) {
             RecordingStatus(model: model)
             Spacer(minLength: 0)
-            if model.isRecording {
-                StampButton(model: model)
-            }
             RecordButton(model: model)
             settingsButton
         }
@@ -142,50 +138,5 @@ private struct RecordButton: View {
 
     private var foreground: Color {
         model.phase == .idle ? .white : palette.page
-    }
-}
-
-/// Shows the running count, and a tick for a moment after each stamp, so a
-/// stamp dropped with the hotkey is confirmed too.
-private struct StampButton: View {
-    let model: AppModel
-    @State private var confirming = false
-    @State private var stampsConfirmed = 0
-    @Environment(\.palette) private var palette
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        Button {
-            model.controller.dropStamp()
-        } label: {
-            HStack(spacing: 5) {
-                Image(systemName: confirming ? "checkmark" : "bookmark.fill")
-                    .frame(width: 14)
-                Text("加標記")
-                Text("\(model.stampCount)")
-                    .ui(13, .bold, digits: true)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 1)
-                    .background(palette.onAccent.opacity(0.18), in: Capsule())
-            }
-            .ui(14, .bold)
-        }
-        .buttonStyle(FilledButtonStyle(fill: palette.accent, foreground: palette.onAccent, horizontalPadding: 8))
-        .fixedSize()
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: confirming)
-        .accessibilityLabel("加標記")
-        .accessibilityValue("已有 \(model.stampCount) 個標記")
-        .help("在目前的時間加標記（⌘⇧M）")
-        .onChange(of: model.stampCount) { old, new in
-            guard new > old else { return }
-            confirming = true
-            stampsConfirmed += 1
-            AccessibilityNotification.Announcement("已加標記，共 \(new) 個").post()
-        }
-        .task(id: stampsConfirmed) {
-            guard stampsConfirmed > 0 else { return }
-            try? await Task.sleep(for: .seconds(1.2))
-            if !Task.isCancelled { confirming = false }
-        }
     }
 }

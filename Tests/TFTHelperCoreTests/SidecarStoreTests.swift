@@ -16,7 +16,7 @@ final class SidecarStoreTests: XCTestCase {
         }
     }
 
-    func testSidecarRoundTripStampsAndSummary() throws {
+    func testSidecarRoundTripWithSummary() throws {
         let store = try SidecarStore(directoryURL: tempDirectory)
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         let summary = RiotMatchSummary(
@@ -34,12 +34,10 @@ final class SidecarStoreTests: XCTestCase {
             endedAt: start.addingTimeInterval(1900),
             durationSeconds: 1900,
             placement: 2,
-            stamps: [],
             riotMatchSummary: summary,
             starred: false
         )
         try store.write(sidecar)
-        _ = try store.appendStamp(matchID: "match-1", timestampSeconds: 95.5, label: "Level 6 roll down")
         _ = try store.setStarred(true, matchID: "match-1")
 
         guard let loaded = try store.load(matchID: "match-1") else {
@@ -48,9 +46,7 @@ final class SidecarStoreTests: XCTestCase {
         XCTAssertEqual(loaded.matchId, "match-1")
         XCTAssertEqual(loaded.placement, 2)
         XCTAssertEqual(loaded.durationSeconds, 1900, accuracy: 0.001)
-        XCTAssertEqual(loaded.stamps.count, 1)
-        XCTAssertEqual(loaded.stamps.first?.timestampSeconds, 95.5)
-        XCTAssertEqual(loaded.stamps.first?.label, "Level 6 roll down")
+        XCTAssertNil(loaded.stamps)
         XCTAssertTrue(loaded.starred)
         XCTAssertEqual(loaded.riotMatchSummary?.finalBoard.count, 1)
         XCTAssertEqual(loaded.riotMatchSummary?.items, ["Deathblade", "Infinity Edge"])
@@ -173,7 +169,7 @@ final class SidecarStoreTests: XCTestCase {
     }
     """
 
-    func testOldFileLoadsAndKeepsItsSummaryOnUpdate() throws {
+    func testOldFileLoadsAndKeepsItsSummaryAndMarksOnUpdate() throws {
         let store = try SidecarStore(directoryURL: tempDirectory)
         let id = "set19-20231114-221320-ABC123"
         let url = store.sidecarURL(forMatchID: id)
@@ -184,7 +180,8 @@ final class SidecarStoreTests: XCTestCase {
         XCTAssertEqual(original.startedAt, Date(timeIntervalSince1970: 1_700_000_000))
         XCTAssertEqual(original.placement, 3)
         XCTAssertTrue(original.starred)
-        XCTAssertEqual(original.stamps.first?.label, "Level 6")
+        XCTAssertEqual(original.stamps?.first?.label, "Level 6")
+        XCTAssertEqual(original.stamps?.first?.timestampSeconds, 95.5)
         XCTAssertEqual(original.riotMatchSummary?.finalBoard.first?.characterId, "TFT19_Leona")
 
         try store.update(matchID: id) { $0.placement = 1 }
@@ -212,7 +209,7 @@ final class SidecarStoreTests: XCTestCase {
         XCTAssertNil(loaded.endedAt)
         XCTAssertNil(loaded.placement)
         XCTAssertNil(loaded.riotMatchSummary)
-        XCTAssertEqual(loaded.stamps, [])
+        XCTAssertNil(loaded.stamps)
         XCTAssertFalse(loaded.starred)
     }
 

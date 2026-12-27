@@ -1,6 +1,6 @@
 # tft-helper
 
-A small native macOS recorder for Teamfight Tactics. It records the game window locally with little load on the Mac, and you can add timestamped marks (標記) while you play.
+A small native macOS recorder for Teamfight Tactics. It records the game window locally with little load on the Mac. To review a game with another tool, 拷貝路徑 copies the paths of its video and its data file (times, placement and result).
 
 The interface is in Traditional Chinese and uses Riot's official Taiwan names.
 
