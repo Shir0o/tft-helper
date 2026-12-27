@@ -28,6 +28,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  core-check:
+    name: Core check
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ format('refs/tags/{0}', inputs.tag || github.ref_name) }}
+
   github-release:
     name: Create the GitHub Release
     runs-on: ubuntu-latest
@@ -85,7 +91,8 @@ jobs:
 
   macos:
     name: Build and attach the macOS release
-    needs: github-release
+    # Nothing is built or attached until the app opens and records a match.
+    needs: [github-release, core-check]
     runs-on: macos-latest
     timeout-minutes: 60
     env:
