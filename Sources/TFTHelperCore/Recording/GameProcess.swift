@@ -1,18 +1,34 @@
 import Foundation
 
-/// Recognises the in-game client from what macOS reports about a running app.
-/// Nothing here talks to the game, its launcher or any Riot service.
+/// Recognises Riot's games from what macOS reports about a running app.
+/// Nothing here talks to a game, its launcher or any Riot service.
 ///
-/// ASSUMED, not verified on a Mac with the game installed:
-/// - the lobby is `…/Contents/LoL/LeagueClient.app` and `LeagueClientUx.app`,
-///   with bundle IDs like `com.riotgames.LeagueofLegends.LeagueClient`;
-/// - the in-game client is `…/Contents/LoL/Game/LeagueofLegends.app`, with
-///   bundle ID `com.riotgames.LeagueofLegends.GameClient`;
-/// - macOS posts launch and terminate notifications for it as a regular app.
-/// Either the ID or the path is enough, so one wrong assumption doesn't break
-/// detection. TFT and the other League modes share this client, so they can't
-/// be told apart here.
+/// There are two:
+/// - TFT, since patch 18.7 (November 2026) an app of its own on the Mac:
+///   `/Applications/Teamfight Tactics.app`, bundle ID
+///   `com.riotgames.league.teamfighttactics`. The lobby and the match are one
+///   process, so `TFTMatchWatcher` finds out when a match is on.
+/// - League of Legends, whose in-game client runs only during a match:
+///   `…/Contents/LoL/Game/LeagueofLegends.app`, bundle ID
+///   `com.riotgames.LeagueofLegends.GameClient`. Its lobby is
+///   `…/Contents/LoL/LeagueClient.app` and `LeagueClientUx.app`.
+///
+/// Both come from public reports, not from a Mac with the games installed.
+/// Either the ID or the path is enough, so one change by Riot doesn't break
+/// detection.
 public enum GameProcess {
+    /// TFT's own app. Being open doesn't mean that a match is on.
+    public static func isTFTClient(bundleID: String?, bundlePath: String?) -> Bool {
+        let bundleID = bundleID?.lowercased() ?? ""
+        let fileName = bundlePath?.lowercased().split(separator: "/").last.map(String.init) ?? ""
+        if ["crash", "helper", "updater"].contains(where: { bundleID.contains($0) || fileName.contains($0) }) {
+            return false
+        }
+        return bundleID.hasPrefix("com.riotgames.league.teamfighttactics")
+            || fileName == "teamfight tactics.app"
+    }
+
+    /// League's in-game client. Runs only while a match is on.
     public static func isGameClient(bundleID: String?, bundlePath: String?, name: String?) -> Bool {
         let bundleID = bundleID?.lowercased() ?? ""
         let path = bundlePath?.lowercased() ?? ""

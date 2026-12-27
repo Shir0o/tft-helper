@@ -88,7 +88,7 @@ public final class MatchResultsQueue {
 
     // MARK: - Asking
 
-    /// A recording was saved. Its result is looked up once the game has quit.
+    /// A recording was saved. Its result is looked up once the match is over.
     public func recordingSaved(gameKey: String) {
         if let index = index(of: gameKey) {
             entries[index].isAutomatic = true

@@ -85,7 +85,11 @@ jobs:
           defaults write -g AppleInterfaceStyle Dark
           shoot builder-dark -startTab builder
 
+      - name: Record a match with a stand-in for TFT
+        run: bash scripts/check_auto_record.sh
+
       - name: Upload screenshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: screenshots

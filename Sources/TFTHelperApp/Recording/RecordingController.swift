@@ -10,9 +10,9 @@ import TFTHelperCore
 /// Owns recording: starts and stops with the game, keeps the stamps and the
 /// library, and handles screen recording permission.
 ///
-/// The only thing it knows about the game is what macOS reports: which apps
-/// are running and which windows they have. Results from Riot are added to
-/// finished recordings by `MatchResults`.
+/// It knows about the game what macOS reports, which apps are running and which
+/// windows they have, and from `TFTMatchWatcher` whether a TFT match is on.
+/// Results from Riot are added to finished recordings by `MatchResults`.
 @MainActor
 final class RecordingController: ObservableObject {
     enum Phase: Equatable {
@@ -23,6 +23,7 @@ final class RecordingController: ObservableObject {
     @Published private(set) var startedAt: Date?
     @Published private(set) var elapsedSeconds: TimeInterval = 0
     @Published private(set) var stampCount = 0
+    /// A match is on. TFT or League being open in the lobby doesn't count.
     @Published private(set) var gameRunning = false
     @Published private(set) var recordings: [Sidecar] = []
     @Published private(set) var diskUsageBytes: Int64 = 0
@@ -90,7 +91,10 @@ final class RecordingController: ObservableObject {
     private var timer: Timer?
     private var activityToken: NSObjectProtocol?
     private var observers: [NSObjectProtocol] = []
+    private var runningAppsObservation: NSKeyValueObservation?
 
+    private let tft = TFTMatchWatcher()
+    /// The processes of the match that is on.
     private var gameProcessIDs: Set<pid_t> = []
     /// No automatic start until the next game: the user stopped by hand, or
     /// recording keeps failing.
@@ -131,7 +135,7 @@ final class RecordingController: ObservableObject {
                 guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
                       Self.isGame(app) else { return }
                 let processID = app.processIdentifier
-                MainActor.assumeIsolated { self?.gameLaunched(processID) }
+                MainActor.assumeIsolated { self?.gameStarted([processID]) }
             },
             workspace.addObserver(
                 forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main
@@ -140,7 +144,7 @@ final class RecordingController: ObservableObject {
                     return
                 }
                 let processID = app.processIdentifier
-                MainActor.assumeIsolated { self?.processTerminated(processID) }
+                MainActor.assumeIsolated { self?.gameEnded(processID) }
             },
             workspace.addObserver(
                 forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
@@ -153,6 +157,19 @@ final class RecordingController: ObservableObject {
                 MainActor.assumeIsolated { self?.appBecameActive() }
             }
         ]
+        // Also covers apps for which macOS posts no launch notification.
+        runningAppsObservation = NSWorkspace.shared.observe(\.runningApplications) { [weak self] _, _ in
+            Task { @MainActor [weak self] in self?.refreshRunningGames() }
+        }
+
+        tft.matchBegan = { [weak self] in self?.gameStarted($0) }
+        tft.matchEnded = { [weak self] processIDs in
+            for processID in processIDs { self?.gameEnded(processID) }
+        }
+        tft.logIsUnreadable = { [weak self] in
+            guard let self, self.autoRecord, self.phase == .idle else { return }
+            self.errorMessage = "無法得知 TFT 的對戰何時開始，所以不會自動錄影。請在對戰開始後按「開始錄影」。"
+        }
     }
 
     nonisolated private static func isGame(_ app: NSRunningApplication) -> Bool {
@@ -163,22 +180,32 @@ final class RecordingController: ObservableObject {
         )
     }
 
-    /// Picks up games whose launch notification was missed.
-    private func refreshRunningGames() {
-        for app in NSWorkspace.shared.runningApplications where !app.isTerminated && Self.isGame(app) {
-            gameLaunched(app.processIdentifier)
-        }
+    nonisolated private static func isTFT(_ app: NSRunningApplication) -> Bool {
+        GameProcess.isTFTClient(
+            bundleID: app.bundleIdentifier,
+            bundlePath: app.bundleURL?.path ?? app.executableURL?.path
+        )
     }
 
-    /// Whether no game runs and nothing is being recorded, checked with macOS
-    /// right now rather than from the last notification.
+    private func refreshRunningGames() {
+        let apps = NSWorkspace.shared.runningApplications.filter { !$0.isTerminated }
+        for app in apps where Self.isGame(app) {
+            gameStarted([app.processIdentifier])
+        }
+        tft.setProcesses(Set(apps.filter(Self.isTFT).map(\.processIdentifier)))
+    }
+
+    /// Whether no match is on and nothing is being recorded, checked right now
+    /// rather than from the last notification. False if TFT is open and its
+    /// log doesn't say.
     func confirmNoGame() -> Bool {
         refreshRunningGames()
-        return !gameRunning && phase == .idle
+        return tft.confirmNoMatch() && !gameRunning && phase == .idle
     }
 
-    private func gameLaunched(_ processID: pid_t) {
-        guard gameProcessIDs.insert(processID).inserted else { return }
+    private func gameStarted(_ processIDs: Set<pid_t>) {
+        guard !processIDs.isSubset(of: gameProcessIDs) else { return }
+        gameProcessIDs.formUnion(processIDs)
         gameRunning = true
         gameID = UUID().uuidString
         isPausedForGame = false
@@ -187,7 +214,8 @@ final class RecordingController: ObservableObject {
         startAutomaticallyIfNeeded()
     }
 
-    private func processTerminated(_ processID: pid_t) {
+    /// The process quit, or the TFT match in it is over.
+    private func gameEnded(_ processID: pid_t) {
         let wasGame = gameProcessIDs.remove(processID) != nil
         gameRunning = !gameProcessIDs.isEmpty
         // Also covers a window found by name whose app was not recognised.
@@ -208,8 +236,8 @@ final class RecordingController: ObservableObject {
     func toggleRecording() {
         switch phase {
         case .idle:
-            refreshRunningGames()
-            // The refresh may just have started a recording by itself.
+            // This may start a recording by itself.
+            _ = confirmNoGame()
             if phase == .idle {
                 isPausedForGame = false
                 start(automatic: false)
@@ -401,7 +429,7 @@ final class RecordingController: ObservableObject {
         // the system whether the process exists.
         let processID = active.target.info.processID
         if kill(processID, 0) == -1, errno == ESRCH {
-            processTerminated(processID)
+            gameEnded(processID)
             return
         }
 

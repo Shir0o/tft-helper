@@ -48,6 +48,29 @@ final class GameProcessTests: XCTestCase {
         }
     }
 
+    func testTFTsOwnAppIsRecognised() {
+        let path = "/Applications/Teamfight Tactics.app"
+        let id = "com.riotgames.league.teamfighttactics"
+        XCTAssertTrue(GameProcess.isTFTClient(bundleID: id, bundlePath: path))
+        XCTAssertTrue(GameProcess.isTFTClient(bundleID: id, bundlePath: nil))
+        XCTAssertTrue(GameProcess.isTFTClient(bundleID: nil, bundlePath: "/Volumes/Games/Teamfight Tactics.app/"))
+        // Being open is not enough to count as a game that is on.
+        XCTAssertFalse(GameProcess.isGameClient(bundleID: id, bundlePath: path, name: "Teamfight Tactics"))
+    }
+
+    func testOtherAppsAreNotTFT() {
+        let others: [(String?, String?)] = [
+            ("com.riotgames.RiotGames.RiotClient", "/Users/Shared/Riot Games/Riot Client.app"),
+            ("com.riotgames.LeagueofLegends.GameClient", "\(root)/Game/LeagueofLegends.app"),
+            ("com.epicgames.CrashReportClient", "/Applications/Teamfight Tactics.app/Contents/UE/CrashReportClient.app"),
+            ("com.shir0o.tft-helper", "/Applications/TFTHelper.app"),
+            (nil, nil)
+        ]
+        for (bundleID, path) in others {
+            XCTAssertFalse(GameProcess.isTFTClient(bundleID: bundleID, bundlePath: path), "\(bundleID ?? "-")")
+        }
+    }
+
     func testGameWindowIsLargestOfTheGameProcess() {
         let windows = [
             CaptureWindow(id: 1, processID: 10, title: "League of Legends", width: 3000, height: 2000),
@@ -77,6 +100,16 @@ final class GameProcessTests: XCTestCase {
         XCTAssertEqual(CaptureWindow.fallbackWindow(in: [unrelated, browser, lobby, game])?.id, 3)
         XCTAssertEqual(CaptureWindow.fallbackWindow(in: [unrelated, browser, lobby])?.id, 2)
         XCTAssertNil(CaptureWindow.fallbackWindow(in: [unrelated, browser]))
+
+        let riotClient = CaptureWindow(
+            id: 5, processID: 5, title: "Riot Client", appName: "Riot Client",
+            bundleID: "com.riotgames.RiotGames.RiotClient", width: 1600, height: 900
+        )
+        let tft = CaptureWindow(
+            id: 6, processID: 6, title: "Teamfight Tactics", appName: "Teamfight Tactics",
+            bundleID: "com.riotgames.league.teamfighttactics", width: 1280, height: 720
+        )
+        XCTAssertEqual(CaptureWindow.fallbackWindow(in: [riotClient, browser, tft])?.id, 6)
     }
 
     func testWindowIsUnchangedOnlyWithSameSize() {
