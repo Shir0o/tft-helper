@@ -1,0 +1,13 @@
+# Changelog
+
+## [1.0.2](https://github.com/Shir0o/tft-helper/compare/v1.0.1...v1.0.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* start recording by itself in the standalone TFT client ([#16](https://github.com/Shir0o/tft-helper/issues/16)) ([db5d016](https://github.com/Shir0o/tft-helper/commit/db5d016f3bf7f845c303e4596d90a12e406ca218))
+
+
+### Refactoring
+
+* remove the trait builder and marks ([#17](https://github.com/Shir0o/tft-helper/issues/17)) ([db5d016](https://github.com/Shir0o/tft-helper/commit/db5d016f3bf7f845c303e4596d90a12e406ca218))
