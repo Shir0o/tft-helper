@@ -48,7 +48,7 @@ Signed and notarized releases open normally. Daily builds from `main` are ad-hoc
 
 Release builds include [Sparkle 2](https://sparkle-project.org) and check for updates from the release `appcast.xml`. Use **TFT Helper → 檢查更新…** or **檢查更新…** in the menu bar menu at any time. Auto-updates only run on builds that include the Sparkle public key (signed releases); local and ad-hoc builds leave the updater off.
 
-See [RELEASING.md](RELEASING.md) for the tag-based release process, required GitHub secrets/variables, and Sparkle key setup.
+See [RELEASING.md](RELEASING.md) for the release process, required GitHub secrets/variables, and Sparkle key setup.
 
 ## Development
 

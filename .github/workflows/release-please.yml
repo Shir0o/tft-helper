@@ -1,0 +1,53 @@
+name: Release Please
+
+# release-please reads the titles of pull requests merged into main, then opens
+# or updates a release pull request that sets the next version and adds to
+# CHANGELOG.md. Merging that pull request makes the tag and the GitHub Release,
+# and the second job then builds the app with release.yml.
+#
+# This uses the built-in GITHUB_TOKEN, so there is no token to create or renew.
+# GitHub starts no other workflow for a tag made with it, which is why
+# release.yml is called here instead of waiting for the tag. It needs
+# "Allow GitHub Actions to create and approve pull requests" to be on in
+# Settings > Actions > General. See RELEASING.md.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    name: Open / update release PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    concurrency:
+      group: release-please
+      cancel-in-progress: false
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          token: ${{ github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  release:
+    name: Release
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}
+    secrets: inherit
