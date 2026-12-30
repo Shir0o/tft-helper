@@ -21,6 +21,7 @@ struct CompsView: View {
             }
             content
         }
+        .environment(library.icons)
         .sheet(isPresented: $library.isConnectingClaude) {
             ConnectClaudeView()
                 .environment(\.palette, palette)

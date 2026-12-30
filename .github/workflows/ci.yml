@@ -61,8 +61,10 @@ jobs:
           test -d "$riot"
           forbid "Sources must not use the Riot client or the Live Client API" \
             'lockfile|liveclientdata|:2999|127\.0\.0\.1|localhost' Sources
-          # Only the optional post-game results may talk to Riot, and only from this folder.
+          # Only the optional post-game results and the item icons may talk to Riot, and only from this folder.
           forbid "Only $riot may use riotgames.com" 'riotgames\.com' \
+            Sources/TFTHelperApp $(find Sources/TFTHelperCore -mindepth 1 -maxdepth 1 ! -name Riot ! -name Resources)
+          forbid "Only $riot may use Data Dragon" 'leagueoflegends\.com' \
             Sources/TFTHelperApp $(find Sources/TFTHelperCore -mindepth 1 -maxdepth 1 ! -name Riot ! -name Resources)
           forbid "Post-game results may use only Riot's account and TFT match services" \
             '/(lol|val|lor|riftbound)/|/tft/(spectator|league|summoner|status)|spectator' "$riot"
@@ -75,7 +77,7 @@ jobs:
           test -x "$BIN" || BIN=$(find dist/TFTHelper.app/Contents/MacOS -type f | head -1)
           shoot() {
             name=$1; shift
-            "$BIN" "$@" > "shots/$name.log" 2>&1 &
+            "$BIN" -downloadsItemIcons NO "$@" > "shots/$name.log" 2>&1 &
             pid=$!
             sleep 8
             if ! kill -0 "$pid"; then

@@ -40,6 +40,7 @@ struct CompDetailView: View {
                 .frame(maxWidth: .infinity)
             }
         }
+        .onAppear { library.icons.load() }
         .confirmationDialog("刪除「\(comp.name)」？", isPresented: $isConfirmingDelete) {
             Button("刪除", role: .destructive) { library.delete(comp) }
             Button("取消", role: .cancel) {}
@@ -181,6 +182,7 @@ private struct CompPriority: View {
     private func row(_ number: Int, _ step: CompItemStep) -> some View {
         HStack(spacing: 8) {
             StepNumber(number: number)
+            ItemIcon(itemID: step.itemId, size: 24)
             Text(library.itemName(step.itemId)).ui(14, .medium)
             if let champion = step.championId {
                 Image(systemName: "arrow.right")
@@ -217,7 +219,7 @@ private struct CompComponents: View {
                                     .ui(11, .bold)
                                     .foregroundStyle(palette.secondary)
                             }
-                            ItemChip(text: library.itemName(step.itemId))
+                            ItemChip(text: library.itemName(step.itemId), itemID: step.itemId)
                         }
                     }
                 }
@@ -263,7 +265,7 @@ private struct CompItems: View {
                                 }
                                 FlowLayout(spacing: 4) {
                                     ForEach(Array(unit.items.enumerated()), id: \.offset) { _, item in
-                                        ItemChip(text: library.itemName(item))
+                                        ItemChip(text: library.itemName(item), itemID: item)
                                     }
                                 }
                             }
@@ -293,15 +295,20 @@ private struct StarLabel: View {
 
 struct ItemChip: View {
     let text: String
+    /// Adds the item's icon.
+    var itemID: String?
     @Environment(\.palette) private var palette
 
     var body: some View {
-        Text(text)
-            .ui(12, .medium)
-            .lineLimit(1)
-            .padding(.horizontal, 7)
-            .frame(height: 24)
-            .background(palette.control, in: RoundedRectangle(cornerRadius: 7))
+        HStack(spacing: 4) {
+            if let itemID { ItemIcon(itemID: itemID) }
+            Text(text)
+                .ui(12, .medium)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 7)
+        .frame(height: 24)
+        .background(palette.control, in: RoundedRectangle(cornerRadius: 7))
     }
 }
 

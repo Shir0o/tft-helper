@@ -26,4 +26,6 @@
 
 **Collab (合作)** — A TFT Set 19 trait whose holders are re-rolled every game, so a team saved in TFT's own planner goes out of date.
 
+**Item icons** — Riot's official item art, downloaded once per patch from Data Dragon to `~/Library/Application Support/TFTHelper/ItemIcons` when a **Comp** is first opened, never while a match is on or being recorded. An item without one shows only its name.
+
 **MCP server** — The app's own program started by Claude with `--mcp`. Saves and reads **Comps** through files, and reaches nothing else.
