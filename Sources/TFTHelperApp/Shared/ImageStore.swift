@@ -99,10 +99,11 @@ struct HexShape: Shape {
 /// Champion art in a hexagon with a cost-coloured edge.
 struct HexPortrait: View {
     let champion: TFTChampion
+    var edge: Color?
 
     var body: some View {
         ZStack {
-            HexShape().fill(Palette.cost(champion.cost))
+            HexShape().fill(edge ?? Palette.cost(champion.cost))
             PortraitImage(champion: champion)
                 .clipShape(HexShape())
                 .scaleEffect(0.9)

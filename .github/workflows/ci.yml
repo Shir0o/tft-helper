@@ -30,8 +30,8 @@ jobs:
       - name: Test
         run: swift test
 
-      - name: Validate set update script syntax
-        run: python3 -m py_compile scripts/update_set_data.py
+      - name: Validate script syntax
+        run: python3 -m py_compile scripts/update_set_data.py scripts/check_mcp.py
 
       - name: Package app bundle
         env:
@@ -112,8 +112,17 @@ jobs:
           }
           JSON
           shoot recordings
+          shoot comps-empty -selectedTab comps
+          # Saves two sample comps the way Claude does.
+          python3 scripts/check_mcp.py "$BIN"
+          shoot comps -selectedTab comps
+          shoot comp -selectedTab comps -selectedComp newest
+          defaults write com.shir0o.tft-helper "NSWindow Frame helper" "40 40 1000 760 0 0 1920 1080 "
+          shoot comp-wide -selectedTab comps
+          defaults delete com.shir0o.tft-helper "NSWindow Frame helper"
           defaults write -g AppleInterfaceStyle Dark
-          shoot recordings-dark
+          shoot comp-dark -selectedTab comps -selectedComp newest
+          shoot recordings-dark -selectedTab recordings
           # The next step needs an empty folder.
           rm "$SAMPLE"
 
