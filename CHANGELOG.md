@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/Shir0o/tft-helper/compare/v1.0.2...v1.1.0) (2026-12-30)
+
+
+### Features
+
+* save comps from Claude and show them in the app ([#22](https://github.com/Shir0o/tft-helper/issues/22)) ([ccdecc7](https://github.com/Shir0o/tft-helper/commit/ccdecc7ab65ac22d83dea004236606fec2f9e759))
+
 ## [1.0.2](https://github.com/Shir0o/tft-helper/compare/v1.0.1...v1.0.2) (2026-12-27)
 
 
