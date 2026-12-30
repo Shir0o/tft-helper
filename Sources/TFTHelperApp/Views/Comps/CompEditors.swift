@@ -34,7 +34,9 @@ struct CompPriorityEditor: View {
 
     private func row(_ index: Int, _ step: CompItemStep) -> some View {
         OrderedRow(index: index, count: comp.itemPriority.count) {
-            PickerButton(title: library.itemName(step.itemId), entries: library.catalog?.items ?? []) { item in
+            PickerButton(
+                title: library.itemName(step.itemId), itemID: step.itemId, entries: library.catalog?.items ?? []
+            ) { item in
                 guard let item else { return }
                 change(step.id) { $0.itemId = item.id }
             }
@@ -96,7 +98,7 @@ struct CompComponentsEditor: View {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(comp.componentPriority.enumerated()), id: \.element.id) { index, step in
                     OrderedRow(index: index, count: comp.componentPriority.count) {
-                        PickerButton(title: library.itemName(step.itemId), entries: unused) { item in
+                        PickerButton(title: library.itemName(step.itemId), itemID: step.itemId, entries: unused) { item in
                             guard let item else { return }
                             library.edit { comp in
                                 guard let index = comp.componentPriority.firstIndex(where: { $0.id == step.id }) else { return }
@@ -199,6 +201,7 @@ private struct UnitEditor: View {
             ForEach(Array(unit.items.enumerated()), id: \.offset) { index, item in
                 PickerButton(
                     title: library.itemName(item),
+                    itemID: item,
                     entries: library.catalog?.items ?? [],
                     removeTitle: "移除這件裝備"
                 ) { picked in
@@ -383,11 +386,14 @@ private struct IconButton: View {
 private struct PickerButton: View {
     let title: String
     var symbol: String?
+    /// Adds the item's icon.
+    var itemID: String?
     let entries: [CompCatalog.Entry]
     /// Adds a row that picks nothing.
     var removeTitle: String?
     let pick: (CompCatalog.Entry?) -> Void
     @State private var isOpen = false
+    @Environment(ItemIconLibrary.self) private var icons: ItemIconLibrary?
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -396,6 +402,7 @@ private struct PickerButton: View {
         } label: {
             HStack(spacing: 4) {
                 if let symbol { Image(systemName: symbol).ui(11, .bold) }
+                if let itemID { ItemIcon(itemID: itemID) }
                 Text(title).ui(13, .medium)
             }
         }
@@ -408,6 +415,7 @@ private struct PickerButton: View {
                 pick(entry)
             }
             .environment(\.palette, palette)
+            .environment(icons)
         }
     }
 }
@@ -451,6 +459,7 @@ private struct EntryPicker: View {
                                 if let cost = entry.cost {
                                     Circle().fill(Palette.cost(cost)).frame(width: 8, height: 8)
                                 }
+                                ItemIcon(itemID: entry.id, size: 20)
                                 Text(entry.nameZh).ui(13, .medium)
                                 Text(entry.name)
                                     .ui(12)

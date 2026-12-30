@@ -33,8 +33,9 @@ enum MainTab: String, CaseIterable, Identifiable {
 final class AppModel {
     let controller: RecordingController
     let results: MatchResults
-    /// Separate from everything here that follows the game.
-    let comps = CompLibrary()
+    /// Separate from everything here that follows the game, except that its
+    /// item icons are never downloaded during one.
+    let comps: CompLibrary
 
     /// Kept between launches. Only the user changes it.
     var selectedTab: MainTab {
@@ -61,6 +62,7 @@ final class AppModel {
         self.controller = controller
         selectedTab = UserDefaults.standard.string(forKey: Self.tabKey).flatMap { MainTab(rawValue: $0) } ?? .recordings
         results = MatchResults(controller: controller)
+        comps = CompLibrary(mayDownload: { [weak controller] in controller?.confirmNoGame() ?? false })
         retentionLimit = controller.retentionLimit
         subscribe()
     }
@@ -103,7 +105,9 @@ final class AppModel {
     /// Runs in the same moment as the change, so a game that starts cancels
     /// any request to Riot at once.
     private func updateResultsBlock() {
-        results.setBlocked(gameRunning || phase != .idle)
+        let isBlocked = gameRunning || phase != .idle
+        results.setBlocked(isBlocked)
+        comps.icons.setBlocked(isBlocked)
     }
 
     private static func isActive(_ phase: RecordingController.Phase) -> Bool {

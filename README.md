@@ -16,7 +16,8 @@ The interface is in Traditional Chinese and uses Riot's official Taiwan names.
   - **TFT's own app** (since patch 18.7) keeps the lobby and the match in one window, so the helper reads TFT's log on your Mac, `~/Library/Logs/TFT/TFT.log`, every 3 seconds while TFT is open. It looks only for the lines about joining and leaving a match, changes nothing, and keeps and sends nothing from the log.
   - **League of Legends** opens a separate app for each match, and macOS reports when that app opens and closes. The helper can't tell the League modes apart, so it records all of them.
 - It never connects to the TFT or League client, and never contacts Riot while a match is on or a recording is being made.
-- By default it contacts no Riot service at all. The only other network access is the update check in signed release builds.
+- The first time you open a saved comp, it downloads Riot's item icons once per patch from [Data Dragon](https://developer.riotgames.com/docs/tft), Riot's public files for apps, and keeps them on your Mac. This sends nothing about you, and waits while a match is on or a recording is being made.
+- Otherwise it contacts no Riot service by default. The only other network access is the update check in signed release builds.
 - If you turn on [post-game results](#post-game-results-optional), it asks Riot's official API for your own match after the match is over.
 - Saved comps stay as you saved them. They never change with the match being played, and the app gives no recommendations or in-game advice.
 - It fetches nothing from comp sites.

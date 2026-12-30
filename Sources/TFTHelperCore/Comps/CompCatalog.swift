@@ -19,6 +19,8 @@ public struct CompCatalog: Sendable {
         case unknown([Entry])
     }
 
+    /// The patch of the bundled data, such as "16.24.1".
+    public let patch: String
     /// Everyone who can stand on the board: champions by cost and name, then
     /// the units that traits summon.
     public let champions: [Entry]
@@ -83,6 +85,7 @@ public struct CompCatalog: Sendable {
             itemKeys += keys.map { ($0, entry) }
         }
 
+        patch = data.patch
         self.champions = champions.sorted { ($0.cost ?? 0, $0.name) < ($1.cost ?? 0, $1.name) } + summons
         self.items = items.sorted { $0.name < $1.name }
         components = self.items.filter { $0.id.contains("_Component_") }

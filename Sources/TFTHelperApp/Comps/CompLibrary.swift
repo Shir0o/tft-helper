@@ -10,6 +10,7 @@ import TFTHelperCore
 final class CompLibrary {
     /// Nil only if the bundled set data is missing.
     let catalog: CompCatalog?
+    let icons: ItemIconLibrary
 
     private(set) var comps: [Comp] = []
     var selectedID: UUID?
@@ -24,9 +25,12 @@ final class CompLibrary {
     @ObservationIgnored private let store: CompStore
     @ObservationIgnored private var watcher: DispatchSourceFileSystemObject?
 
-    init(store: CompStore = CompStore()) {
+    /// - Parameter mayDownload: False while a game runs or a recording is being made.
+    init(store: CompStore = CompStore(), mayDownload: @escaping @MainActor @Sendable () -> Bool) {
         self.store = store
-        catalog = try? CompCatalog.loadBundled()
+        let catalog = try? CompCatalog.loadBundled()
+        self.catalog = catalog
+        icons = ItemIconLibrary(catalog: catalog, mayRequest: mayDownload)
         comps = store.list()
         // Launch argument used by CI to screenshot a comp: -selectedComp newest
         if UserDefaults.standard.string(forKey: "selectedComp") == "newest" { selectedID = comps.first?.id }
