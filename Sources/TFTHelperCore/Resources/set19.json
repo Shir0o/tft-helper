@@ -98,6 +98,15 @@
     {"id": "DA_Ziggs19", "name": "Ziggs", "nameZh": "希格斯", "cost": 1, "traits": ["DA_GlitterBomb19", "DA_Arcanist19", "DA_Swiftstriker19"], "image": "c-ziggs"},
     {"id": "DA_Zoe19", "name": "Zoe", "nameZh": "柔依", "cost": 1, "traits": ["DA_OceanSong19", "DA_Arcanist19"], "image": "c-zoe"}
   ],
+  "summons": [
+    {"id": "TFT19_Demonvision_InfernalIdol", "name": "Infernal Idol", "nameZh": "煉獄偶像", "trait": "DA_DemonVision19"},
+    {"id": "TFT19_Bongos", "name": "Bongos", "nameZh": "邦哥鼓", "trait": "DA_OceanSong19"},
+    {"id": "TFT19_Maracas", "name": "Maracas", "nameZh": "沙鈴", "trait": "DA_OceanSong19"},
+    {"id": "TFT19_Rainstick", "name": "Rainstick", "nameZh": "雨聲棒", "trait": "DA_OceanSong19"},
+    {"id": "TFT19_PanFlute", "name": "Pan Flute", "nameZh": "排笛", "trait": "DA_OceanSong19"},
+    {"id": "TFT19_SteelDrums", "name": "Steel Drums", "nameZh": "鋼鼓", "trait": "DA_OceanSong19"},
+    {"id": "TFT19_Ukelele", "name": "Ukulele", "nameZh": "烏克麗麗", "trait": "DA_OceanSong19"}
+  ],
   "traits": [
     {"id": "DA_Collab19", "name": "Collab", "nameZh": "合作", "breakpoints": [3, 5], "hasEmblem": false, "image": "t-collab", "isBand": false},
     {"id": "DA_Manager19", "name": "Manager", "nameZh": "經紀人", "breakpoints": [2, 3, 4], "hasEmblem": false, "image": "t-manager", "isBand": false},

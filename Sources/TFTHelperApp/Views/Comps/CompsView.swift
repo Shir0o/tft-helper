@@ -181,7 +181,8 @@ private struct CompsEmpty: View {
 
 // MARK: - Portrait
 
-/// A champion in a hex, or the first letter of one that isn't in this set.
+/// A champion in a hex, the trait's icon for a unit it summons, or the first
+/// letter of a unit that isn't in this set.
 struct CompPortrait: View {
     let library: CompLibrary
     let championID: String
@@ -192,6 +193,15 @@ struct CompPortrait: View {
         Group {
             if let champion = library.catalog?.champion(id: championID) {
                 HexPortrait(champion: champion, edge: edge)
+            } else if let trait = library.catalog?.summoningTrait(of: championID) {
+                HexShape()
+                    .fill(edge ?? palette.control)
+                    .overlay {
+                        GeometryReader { proxy in
+                            TraitIcon(trait: trait, size: proxy.size.width * 0.55, color: palette.text)
+                                .position(x: proxy.size.width / 2, y: proxy.size.height * 0.45)
+                        }
+                    }
             } else {
                 HexShape()
                     .fill(edge ?? palette.control)

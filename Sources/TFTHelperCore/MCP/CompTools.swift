@@ -44,6 +44,8 @@ struct CompTools {
         var name: String
         var units: [Unit]
         var item_priority: [Step]?
+        var augments: [String]?
+        var augment_types: [String]?
         var notes: String?
         var source: String?
         var patch: String?
@@ -137,12 +139,28 @@ struct CompTools {
             if let item { steps.append(CompItemStep(itemId: item, championId: champion)) }
         }
 
+        var types: [AugmentType] = []
+        for (index, name) in (draft.augment_types ?? []).enumerated() {
+            let place = "augment_types[\(index)] (\(name))"
+            guard let type = AugmentType(name: name) else {
+                problems.append("\(place): use \(AugmentType.allCases.map(\.rawValue).joined(separator: ", ")).")
+                continue
+            }
+            if types.contains(type) {
+                problems.append("\(place): list each type once.")
+            } else {
+                types.append(type)
+            }
+        }
+
         let now = Date()
         return Comp(
             id: existing?.id ?? UUID(),
             name: name,
             units: units,
             itemPriority: steps,
+            augments: (draft.augments ?? []).compactMap { Self.trimmed($0).map { CompAugment(name: $0) } },
+            augmentTypes: types,
             notes: Self.trimmed(draft.notes) ?? "",
             source: Self.trimmed(draft.source),
             patch: Self.trimmed(draft.patch),
@@ -218,6 +236,8 @@ struct CompTools {
             item_priority: comp.itemPriority.map {
                 Draft.Step(item: englishItem($0.itemId), champion: $0.championId.map(englishName))
             },
+            augments: comp.augments.isEmpty ? nil : comp.augments.map(\.name),
+            augment_types: comp.augmentTypes.isEmpty ? nil : comp.augmentTypes.map(\.rawValue),
             notes: comp.notes.isEmpty ? nil : comp.notes,
             source: comp.source,
             patch: comp.patch,
@@ -228,8 +248,10 @@ struct CompTools {
     private func names(_ arguments: JSONValue) -> Answer {
         switch arguments["kind"]?.string {
         case "champions":
-            return Answer(text: catalog.champions.map { "\($0.name) / \($0.nameZh) (\($0.cost ?? 0) cost)" }
-                .joined(separator: "\n"))
+            return Answer(text: catalog.champions.map { entry in
+                let origin = catalog.summoningTrait(of: entry.id).map { "from \($0.name)" } ?? "\(entry.cost ?? 0) cost"
+                return "\(entry.name) / \(entry.nameZh) (\(origin))"
+            }.joined(separator: "\n"))
         case "items":
             return Answer(text: catalog.items.map { "\($0.name) / \($0.nameZh)" }.joined(separator: "\n"))
         default:
@@ -258,6 +280,12 @@ struct CompTools {
         if !unplaced.isEmpty { lines.append("No position: \(unplaced.joined(separator: ", "))") }
         for unit in comp.units where !unit.items.isEmpty {
             lines.append("\(englishName(unit.championId)): \(unit.items.map(englishItem).joined(separator: ", "))")
+        }
+        if !comp.augments.isEmpty {
+            lines.append("Augments: \(comp.augments.map(\.name).joined(separator: ", "))")
+        }
+        if !comp.augmentTypes.isEmpty {
+            lines.append("Augment types: \(comp.augmentTypes.map(\.rawValue).joined(separator: " > "))")
         }
         return lines.joined(separator: "\n")
     }
@@ -294,7 +322,7 @@ extension CompTools {
             "units": {
               "type": "array",
               "minItems": 1,
-              "description": "Every champion on the board.",
+              "description": "Every champion on the board, and every unit a trait puts there: Rock's Infernal Idol and Beach Pop's instruments, such as Maracas. List a unit once for each hex it takes.",
               "items": {
                 "type": "object",
                 "properties": {
@@ -318,6 +346,18 @@ extension CompTools {
                 },
                 "required": ["item"]
               }
+            },
+            "augments": {
+              "type": "array",
+              "items": {"type": "string"},
+              "description": "Augments the source recommends, best first. Names only, written as the source shows them, without win rates. The names aren't checked. Guides often show only icons: name an icon only if you are sure of it, and mention the others in unsure."
+            },
+            "augment_types": {
+              "type": "array",
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {"type": "string", "enum": ["econ", "items", "combat"]},
+              "description": "Which types of augment to look for, most important first, if the source ranks them, such as combat > items > econ."
             },
             "notes": {"type": "string", "description": "Anything else the source says, such as alternative items, early boards, or how the comp uses Collab, whose champions change every game. In the user's language."},
             "source": {"type": "string", "description": "Where the comp is from, such as a site or a player."},
@@ -345,7 +385,7 @@ extension CompTools {
       {
         "name": "list_names",
         "title": "List champion or item names",
-        "description": "Lists every champion or item of the current set in English and Traditional Chinese.",
+        "description": "Lists every champion (with the units that traits summon) or item of the current set in English and Traditional Chinese.",
         "inputSchema": {
           "type": "object",
           "properties": {"kind": {"type": "string", "enum": ["champions", "items"]}},

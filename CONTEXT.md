@@ -12,9 +12,13 @@
 
 **Breakpoint** — A unit count at which a trait activates or gets stronger.
 
-**Comp (陣容)** — A team saved as a reference: champions with an optional hex, stars and items, an **Item priority**, and notes. Usually saved by Claude from a screenshot. It stays as saved and never follows the match being played.
+**Comp (陣容)** — A team saved as a reference: champions with an optional hex, stars and items, an **Item priority**, recommended augments, an **Augment type priority**, and notes. Usually saved by Claude from a screenshot. It stays as saved and never follows the match being played.
+
+**Summon** — A unit that a trait puts on the board instead of the shop: Rock's Infernal Idol (煉獄偶像) and Beach Pop's six instruments, such as Maracas (沙鈴). In a **Comp** it takes a hex like a champion.
 
 **Item priority (裝備優先順序)** — The order in which a **Comp** wants its items made, each optionally for one champion.
+
+**Augment type priority (增幅裝置類型優先順序)** — The order in which a **Comp** wants types of augment: econ (經濟), items (裝備) and combat (戰鬥), as comp guides sort them. Fixed when saved, like the augments themselves; no win rates, and never a suggestion for the match being played.
 
 **Unsure (看不清楚的地方)** — What Claude couldn't read clearly when it saved a **Comp**, shown until the user confirms it.
 

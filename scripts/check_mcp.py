@@ -38,6 +38,8 @@ SAMPLES = [
             {"champion": "柔依", "row": 4, "column": 1, "stars": 3,
              "items": ["Blue Buff", "Jeweled Gauntlet", "Rabadon's Deathcap"]},
             {"champion": "Taliyah", "row": 4, "column": 2},
+            {"champion": "Maracas", "row": 3, "column": 1},
+            {"champion": "Infernal Idol", "row": 2, "column": 5},
         ],
         "item_priority": [
             {"item": "Blue Buff", "champion": "Zoe"},
@@ -46,6 +48,8 @@ SAMPLES = [
             {"item": "Morellonomicon", "champion": "Syndra"},
             {"item": "Tear of the Goddess"},
         ],
+        "augments": ["Pandora's Bench", "Solo Plate", "Worth the Wait"],
+        "augment_types": ["combat", "items", "econ"],
         "notes": "範例陣容。合作英雄每場不同，有合適的就換掉艾希。",
         "source": "範例",
         "patch": "16.24",

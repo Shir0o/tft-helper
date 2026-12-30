@@ -42,6 +42,12 @@ final class SetDataTests: XCTestCase {
         }
     }
 
+    func testEverySummonComesFromATrait() {
+        XCTAssertEqual(data.summons.count, 7)
+        for summon in data.summons { XCTAssertNotNil(data.trait(id: summon.trait), summon.id) }
+        XCTAssertTrue(Set(data.summons.map(\.id)).isDisjoint(with: data.champions.map(\.id)))
+    }
+
     func testEveryTraitIsReachable() {
         let used = Set(data.champions.flatMap(\.traits))
         XCTAssertEqual(used, Set(data.traits.map(\.id)))

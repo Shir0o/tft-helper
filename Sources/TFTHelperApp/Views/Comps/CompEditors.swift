@@ -33,25 +33,17 @@ struct CompPriorityEditor: View {
     }
 
     private func row(_ index: Int, _ step: CompItemStep) -> some View {
-        HStack(spacing: 4) {
-            StepNumber(number: index + 1)
+        OrderedRow(index: index, count: comp.itemPriority.count) {
             PickerButton(title: library.itemName(step.itemId), entries: library.catalog?.items ?? []) { item in
                 guard let item else { return }
                 change(step.id) { $0.itemId = item.id }
             }
             championMenu(step)
             Spacer(minLength: 0)
-            IconButton(symbol: "chevron.up", label: "往上移") {
-                library.edit { $0.moveStep(step.id, by: -1) }
-            }
-            .disabled(index == 0)
-            IconButton(symbol: "chevron.down", label: "往下移") {
-                library.edit { $0.moveStep(step.id, by: 1) }
-            }
-            .disabled(index == comp.itemPriority.count - 1)
-            IconButton(symbol: "trash", label: "移除", tint: palette.error) {
-                library.edit { $0.itemPriority.removeAll { $0.id == step.id } }
-            }
+        } move: { offset in
+            library.edit { $0.itemPriority.move(step.id, by: offset) }
+        } remove: {
+            library.edit { $0.itemPriority.removeAll { $0.id == step.id } }
         }
     }
 
@@ -194,6 +186,79 @@ private struct UnitEditor: View {
     }
 }
 
+// MARK: - Augments
+
+struct CompAugmentsEditor: View {
+    let library: CompLibrary
+    let comp: Comp
+    /// The augment just added, to type its name straight away.
+    @State private var added: UUID?
+    @FocusState private var focused: UUID?
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        CompSection(title: "增幅裝置類型優先順序") {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(comp.augmentTypes.enumerated()), id: \.element) { index, type in
+                    OrderedRow(index: index, count: comp.augmentTypes.count) {
+                        Text(type.nameZh).ui(13, .medium)
+                        Spacer(minLength: 0)
+                    } move: { offset in
+                        library.edit { $0.augmentTypes.move(type, by: offset) }
+                    } remove: {
+                        library.edit { $0.augmentTypes.removeAll { $0 == type } }
+                    }
+                }
+                HStack(spacing: 4) {
+                    ForEach(AugmentType.allCases.filter { !comp.augmentTypes.contains($0) }) { type in
+                        AddButton(title: type.nameZh) {
+                            library.edit { $0.augmentTypes.append(type) }
+                        }
+                    }
+                }
+            }
+        }
+        CompSection(title: "推薦增幅裝置") {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(comp.augments.enumerated()), id: \.element.id) { index, augment in
+                    OrderedRow(index: index, count: comp.augments.count) {
+                        nameField(augment)
+                    } move: { offset in
+                        library.edit { $0.augments.move(augment.id, by: offset) }
+                    } remove: {
+                        library.edit { $0.augments.removeAll { $0.id == augment.id } }
+                    }
+                }
+                AddButton(title: "加入增幅裝置") {
+                    let augment = CompAugment(name: "")
+                    added = augment.id
+                    library.edit { $0.augments.append(augment) }
+                }
+            }
+        }
+    }
+
+    private func nameField(_ augment: CompAugment) -> some View {
+        TextField("增幅裝置名稱", text: Binding(
+            get: { augment.name },
+            set: { name in
+                library.edit { comp in
+                    guard let index = comp.augments.firstIndex(where: { $0.id == augment.id }) else { return }
+                    comp.augments[index].name = name
+                }
+            }
+        ))
+        .textFieldStyle(.plain)
+        .ui(13, .medium)
+        .padding(.horizontal, 8)
+        .frame(height: 28)
+        .background(palette.control, in: RoundedRectangle(cornerRadius: 8))
+        .focused($focused, equals: augment.id)
+        .onAppear { if added == augment.id { focused = added } }
+        .accessibilityLabel("增幅裝置名稱")
+    }
+}
+
 // MARK: - Notes
 
 struct CompNotesEditor: View {
@@ -215,6 +280,46 @@ struct CompNotesEditor: View {
 }
 
 // MARK: - Controls
+
+/// A numbered row of an ordered list, with buttons to move and remove it.
+private struct OrderedRow<Content: View>: View {
+    let index: Int
+    let count: Int
+    @ViewBuilder let content: Content
+    let move: (Int) -> Void
+    let remove: () -> Void
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        HStack(spacing: 4) {
+            StepNumber(number: index + 1)
+            content
+            IconButton(symbol: "chevron.up", label: "往上移") { move(-1) }
+                .disabled(index == 0)
+            IconButton(symbol: "chevron.down", label: "往下移") { move(1) }
+                .disabled(index == count - 1)
+            IconButton(symbol: "trash", label: "移除", tint: palette.error, action: remove)
+        }
+    }
+}
+
+private struct AddButton: View {
+    let title: String
+    let action: () -> Void
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: "plus").ui(11, .bold)
+                Text(title).ui(13, .medium)
+            }
+        }
+        .buttonStyle(FilledButtonStyle(
+            fill: palette.control, foreground: palette.text, height: 28, horizontalPadding: 8
+        ))
+    }
+}
 
 private struct IconButton: View {
     let symbol: String

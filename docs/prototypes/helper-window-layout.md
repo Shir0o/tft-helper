@@ -13,7 +13,7 @@ Recordings with date, duration, a placement set by hand, a star to keep the reco
 ## 陣容
 
 - Narrow shows the list of comps or one comp; wide shows both.
-- A comp shows its 4 by 7 board, 裝備優先順序, who holds which items, and notes.
+- A comp shows its 4 by 7 board, 裝備優先順序, who holds which items, 增幅裝置 (type order and recommendations), and notes.
 - 編輯 changes a copy: drag champions on the board, pick champions and items from a searchable list. 完成 saves it.
 - Claude adds comps from screenshots. What it wasn't sure of is shown at the top until 確認無誤.
 - No trait counting, recommendations, substitutes or scores.
