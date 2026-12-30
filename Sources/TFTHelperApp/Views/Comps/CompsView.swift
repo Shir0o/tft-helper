@@ -90,7 +90,7 @@ private struct CompList: View {
                 } label: {
                     Text("用 Claude 新增").ui(13, .medium)
                 }
-                .buttonStyle(FilledButtonStyle(fill: palette.control, foreground: palette.text, height: 28))
+                .buttonStyle(FilledButtonStyle(fill: palette.chip, foreground: palette.text, height: 28))
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)

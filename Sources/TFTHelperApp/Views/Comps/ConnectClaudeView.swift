@@ -25,7 +25,7 @@ struct ConnectClaudeView: View {
                 Button(action: copyCommand) {
                     Text(showsCopied ? "已拷貝" : "拷貝指令").ui(13, .medium)
                 }
-                .buttonStyle(FilledButtonStyle(fill: palette.control, foreground: palette.text, height: 32))
+                .buttonStyle(FilledButtonStyle(fill: palette.chip, foreground: palette.text, height: 32))
                 .help(ClaudeConnection.terminalCommand)
             }
             Divider()
@@ -45,7 +45,7 @@ struct ConnectClaudeView: View {
                 } label: {
                     Text("完成").ui(14, .bold)
                 }
-                .buttonStyle(FilledButtonStyle(fill: palette.control, foreground: palette.text))
+                .buttonStyle(FilledButtonStyle(fill: palette.chip, foreground: palette.text))
                 .keyboardShortcut(.defaultAction)
             }
         }

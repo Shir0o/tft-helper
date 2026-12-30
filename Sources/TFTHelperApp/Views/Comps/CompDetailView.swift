@@ -55,7 +55,7 @@ struct CompDetailView: View {
                 } label: {
                     Text("取消").ui(13, .medium)
                 }
-                .buttonStyle(FilledButtonStyle(fill: palette.control, foreground: palette.text, height: 32))
+                .buttonStyle(FilledButtonStyle(fill: palette.chip, foreground: palette.text, height: 32))
                 .keyboardShortcut(.cancelAction)
                 Button {
                     library.finishEditing()
@@ -78,7 +78,7 @@ struct CompDetailView: View {
                 } label: {
                     Text("編輯").ui(13, .medium)
                 }
-                .buttonStyle(FilledButtonStyle(fill: palette.control, foreground: palette.text, height: 32))
+                .buttonStyle(FilledButtonStyle(fill: palette.chip, foreground: palette.text, height: 32))
                 Button {
                     isConfirmingDelete = true
                 } label: {
@@ -112,7 +112,8 @@ struct CompDetailView: View {
             .ui(14, .medium)
             .padding(.horizontal, 10)
             .frame(height: 32)
-            .background(palette.control, in: RoundedRectangle(cornerRadius: 10))
+            .background(palette.card, in: RoundedRectangle(cornerRadius: 10))
+            .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(palette.outline, lineWidth: 1) }
             .accessibilityLabel("陣容名稱")
     }
 

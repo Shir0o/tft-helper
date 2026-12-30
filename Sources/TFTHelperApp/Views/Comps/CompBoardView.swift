@@ -73,16 +73,14 @@ struct CompBoardView: View {
                 championID: unit.championId,
                 edge: library.movingUnitID == unit.id ? palette.selection : nil
             )
-            .overlay(alignment: .top) {
-                if let stars = unit.stars, stars > 1 {
-                    StarRow(count: stars)
-                        .padding(.horizontal, 4)
-                        .padding(.vertical, 1)
-                        .background(palette.nameTag, in: Capsule())
-                }
-            }
+            // Both at the bottom: the row above covers the top of a hex.
             .overlay(alignment: .bottom) {
-                HexName(text: library.championName(unit.championId), size: wide ? 12 : 11, overhang: wide ? 10 : 4)
+                HexName(
+                    text: library.championName(unit.championId),
+                    stars: unit.stars ?? 0,
+                    size: wide ? 12 : 10,
+                    overhang: wide ? 8 : 5
+                )
             }
         } else {
             HexShape().fill(palette.emptyHex)
@@ -157,34 +155,45 @@ private struct BoardDrag: Equatable {
     var translation: CGSize
 }
 
-/// Name tag along the bottom of a hex, allowed to stick out a little.
+/// Name tag along the bottom of a hex, allowed to stick out a little, with the
+/// star level to aim for on top.
 private struct HexName: View {
     let text: String
+    let stars: Int
     let size: CGFloat
     let overhang: CGFloat
     @Environment(\.palette) private var palette
 
     var body: some View {
-        Text(text)
-            .ui(size, .medium)
-            .lineLimit(1)
-            .truncationMode(.tail)
-            .foregroundStyle(.white)
-            .padding(.horizontal, 4)
-            .padding(.vertical, 1)
-            .background(palette.nameTag, in: RoundedRectangle(cornerRadius: 5))
-            .padding(.horizontal, -overhang)
-            .allowsHitTesting(false)
+        VStack(spacing: -1) {
+            if stars > 1 {
+                StarRow(count: stars, size: size - 3)
+                    .padding(.horizontal, 3)
+                    .padding(.vertical, 1)
+                    .background(palette.nameTag, in: RoundedRectangle(cornerRadius: 4))
+            }
+            Text(text)
+                .ui(size, .medium)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 3)
+                .padding(.vertical, 1)
+                .background(palette.nameTag, in: RoundedRectangle(cornerRadius: 5))
+        }
+        .padding(.horizontal, -overhang)
+        .allowsHitTesting(false)
     }
 }
 
-struct StarRow: View {
+private struct StarRow: View {
     let count: Int
+    let size: CGFloat
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(0..<count, id: \.self) { _ in
-                Image(systemName: "star.fill").ui(8, .bold)
+                Image(systemName: "star.fill").ui(size, .bold)
             }
         }
         .foregroundStyle(Color(hex: 0xFFC95C))
