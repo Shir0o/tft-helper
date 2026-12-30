@@ -40,11 +40,58 @@ struct CompTools {
             var champion: String?
         }
 
+        /// Also read from a plain name, as 1.3.0 had it.
+        struct Component: Codable, Equatable {
+            var component: String
+            var count: Int?
+
+            init(component: String, count: Int?) {
+                self.component = component
+                self.count = count
+            }
+
+            init(from decoder: Decoder) throws {
+                if let name = try? decoder.singleValueContainer().decode(String.self) {
+                    self.init(component: name, count: nil)
+                } else {
+                    let values = try decoder.container(keyedBy: CodingKeys.self)
+                    self.init(
+                        component: try values.decode(String.self, forKey: .component),
+                        count: try values.decodeIfPresent(Int.self, forKey: .count)
+                    )
+                }
+            }
+        }
+
+        struct AltItem: Codable, Equatable {
+            var item: String
+            var champion: String?
+            var when: String?
+        }
+
+        struct EarlyUnit: Codable, Equatable {
+            var champion: String
+            var stars: Int?
+            var items: [String]?
+        }
+
+        struct Swap: Codable, Equatable {
+            var level: Int?
+            var champion: String
+            var replaces: String?
+            var items: [String]?
+            var note: String?
+        }
+
         var id: String?
         var name: String
         var units: [Unit]
         var item_priority: [Step]?
-        var component_priority: [String]?
+        var component_priority: [Component]?
+        var alternative_items: [AltItem]?
+        var early_units: [EarlyUnit]?
+        var late_units: [Swap]?
+        var flex_units: [Swap]?
         var augments: [String]?
         var augment_types: [String]?
         var notes: String?
@@ -114,14 +161,8 @@ struct CompTools {
             } else if unit.row != nil || unit.column != nil {
                 problems.append("\(place): give both row and column, or neither.")
             }
-            if let stars = unit.stars, !(1...CompUnit.maxStars).contains(stars) {
-                problems.append("\(place): stars must be 1 to \(CompUnit.maxStars).")
-            }
-            let wanted = unit.items ?? []
-            if wanted.count > CompUnit.maxItems {
-                problems.append("\(place): a champion holds at most \(CompUnit.maxItems) items. Put alternatives in notes.")
-            }
-            let items = wanted.compactMap { found(catalog.findItem($0), $0, at: place, kind: "items", &problems) }
+            checkStars(unit.stars, at: place, &problems)
+            let items = held(unit.items, at: place, &problems)
             // An unknown name still takes its hex, so one mistake gives one problem.
             units.append(CompUnit(championId: champion ?? unit.champion, position: position, stars: unit.stars, items: items))
         }
@@ -130,26 +171,23 @@ struct CompTools {
         for (index, step) in (draft.item_priority ?? []).enumerated() {
             let place = "item_priority[\(index)] (\(step.item))"
             let item = found(catalog.findItem(step.item), step.item, at: place, kind: "items", &problems)
-            var champion: String?
-            if let name = step.champion {
-                champion = found(catalog.findChampion(name), name, at: place, kind: "champions", &problems)
-                if let champion, !units.contains(where: { $0.championId == champion }) {
-                    problems.append("\(place): \(name) is not in units.")
-                }
-            }
+            let champion = member(step.champion, of: units, at: place, &problems)
             if let item { steps.append(CompItemStep(itemId: item, championId: champion)) }
         }
 
         var components: [CompItemStep] = []
-        for (index, name) in (draft.component_priority ?? []).enumerated() {
+        for (index, component) in (draft.component_priority ?? []).enumerated() {
+            let name = component.component
             let place = "component_priority[\(index)] (\(name))"
             guard let item = found(catalog.findItem(name), name, at: place, kind: "items", &problems) else { continue }
             if !catalog.components.contains(where: { $0.id == item }) {
                 problems.append("\(place): not a component. Use \(catalog.components.map(\.name).joined(separator: ", ")).")
             } else if components.contains(where: { $0.itemId == item }) {
                 problems.append("\(place): list each component once.")
+            } else if let count = component.count, !(1...20).contains(count) {
+                problems.append("\(place): count must be 1 to 20.")
             } else {
-                components.append(CompItemStep(itemId: item))
+                components.append(CompItemStep(itemId: item, count: component.count))
             }
         }
 
@@ -167,6 +205,11 @@ struct CompTools {
             }
         }
 
+        let late = swaps(draft.late_units, "late_units", on: units, &problems)
+        for (index, swap) in (draft.late_units ?? []).enumerated() where !CompSwap.levels.contains(swap.level ?? 0) {
+            problems.append("late_units[\(index)] (\(swap.champion)): give the level, 1 to 11.")
+        }
+
         let now = Date()
         return Comp(
             id: existing?.id ?? UUID(),
@@ -174,6 +217,10 @@ struct CompTools {
             units: units,
             itemPriority: steps,
             componentPriority: components,
+            altItems: altItems(draft.alternative_items, on: units, &problems),
+            earlyUnits: earlyUnits(draft.early_units, &problems),
+            lateUnits: late,
+            flexUnits: swaps(draft.flex_units, "flex_units", on: units + late.map { CompUnit(championId: $0.championId) }, &problems),
             augments: (draft.augments ?? []).compactMap { Self.trimmed($0).map { CompAugment(name: $0) } },
             augmentTypes: types,
             notes: Self.trimmed(draft.notes) ?? "",
@@ -183,6 +230,82 @@ struct CompTools {
             createdAt: existing?.createdAt ?? now,
             updatedAt: now
         )
+    }
+
+    private func altItems(
+        _ drafts: [Draft.AltItem]?, on units: [CompUnit], _ problems: inout [String]
+    ) -> [CompAltItem] {
+        var items: [CompAltItem] = []
+        for (index, draft) in (drafts ?? []).enumerated() {
+            let place = "alternative_items[\(index)] (\(draft.item))"
+            let item = found(catalog.findItem(draft.item), draft.item, at: place, kind: "items", &problems)
+            let champion = member(draft.champion, of: units, at: place, &problems)
+            if let item { items.append(CompAltItem(itemId: item, championId: champion, when: Self.trimmed(draft.when) ?? "")) }
+        }
+        return items
+    }
+
+    private func earlyUnits(_ drafts: [Draft.EarlyUnit]?, _ problems: inout [String]) -> [CompUnit] {
+        var units: [CompUnit] = []
+        for (index, draft) in (drafts ?? []).enumerated() {
+            let place = "early_units[\(index)] (\(draft.champion))"
+            checkStars(draft.stars, at: place, &problems)
+            let items = held(draft.items, at: place, &problems)
+            if let champion = found(
+                catalog.findChampion(draft.champion), draft.champion, at: place, kind: "champions", &problems
+            ) {
+                units.append(CompUnit(championId: champion, stars: draft.stars, items: items))
+            }
+        }
+        return units
+    }
+
+    private func swaps(
+        _ drafts: [Draft.Swap]?, _ field: String, on units: [CompUnit], _ problems: inout [String]
+    ) -> [CompSwap] {
+        var swaps: [CompSwap] = []
+        for (index, draft) in (drafts ?? []).enumerated() {
+            let place = "\(field)[\(index)] (\(draft.champion))"
+            let items = held(draft.items, at: place, &problems)
+            let replaced = member(draft.replaces, of: units, at: place, &problems)
+            if let champion = found(
+                catalog.findChampion(draft.champion), draft.champion, at: place, kind: "champions", &problems
+            ) {
+                swaps.append(CompSwap(
+                    championId: champion, level: draft.level, replaces: replaced,
+                    items: items, note: Self.trimmed(draft.note) ?? ""
+                ))
+            }
+        }
+        return swaps
+    }
+
+    /// A champion who has to be in the comp.
+    private func member(
+        _ name: String?, of units: [CompUnit], at place: String, _ problems: inout [String]
+    ) -> String? {
+        guard let name,
+              let champion = found(catalog.findChampion(name), name, at: place, kind: "champions", &problems) else {
+            return nil
+        }
+        if !units.contains(where: { $0.championId == champion }) { problems.append("\(place): \(name) is not in units.") }
+        return champion
+    }
+
+    private func held(_ names: [String]?, at place: String, _ problems: inout [String]) -> [String] {
+        let names = names ?? []
+        if names.count > CompUnit.maxItems {
+            problems.append(
+                "\(place): a champion holds at most \(CompUnit.maxItems) items. Put others in alternative_items."
+            )
+        }
+        return names.compactMap { found(catalog.findItem($0), $0, at: place, kind: "items", &problems) }
+    }
+
+    private func checkStars(_ stars: Int?, at place: String, _ problems: inout [String]) {
+        if let stars, !(1...CompUnit.maxStars).contains(stars) {
+            problems.append("\(place): stars must be 1 to \(CompUnit.maxStars).")
+        }
     }
 
     /// The ID behind a name. A name that isn't clear is a problem to fix, never a guess.
@@ -236,7 +359,20 @@ struct CompTools {
 
     /// The comp in the shape `save_comp` takes, so it can be changed and saved again.
     func draft(of comp: Comp) -> Draft {
-        Draft(
+        let components = comp.componentPriority.map { step in
+            Draft.Component(component: englishItem(step.itemId), count: step.count)
+        }
+        let alternatives = comp.altItems.map { item in
+            Draft.AltItem(
+                item: englishItem(item.itemId), champion: item.championId.map(englishName), when: Self.trimmed(item.when)
+            )
+        }
+        let early = comp.earlyUnits.map { unit in
+            Draft.EarlyUnit(
+                champion: englishName(unit.championId), stars: unit.stars, items: Self.filled(unit.items.map(englishItem))
+            )
+        }
+        return Draft(
             id: comp.id.uuidString,
             name: comp.name,
             units: comp.units.map { unit in
@@ -251,16 +387,32 @@ struct CompTools {
             item_priority: comp.itemPriority.map {
                 Draft.Step(item: englishItem($0.itemId), champion: $0.championId.map(englishName))
             },
-            component_priority: comp.componentPriority.isEmpty
-                ? nil : comp.componentPriority.map { englishItem($0.itemId) },
-            augments: comp.augments.isEmpty ? nil : comp.augments.map(\.name),
-            augment_types: comp.augmentTypes.isEmpty ? nil : comp.augmentTypes.map(\.rawValue),
-            notes: comp.notes.isEmpty ? nil : comp.notes,
+            component_priority: Self.filled(components),
+            alternative_items: Self.filled(alternatives),
+            early_units: Self.filled(early),
+            late_units: Self.filled(comp.lateUnits.map { swapDraft($0) }),
+            flex_units: Self.filled(comp.flexUnits.map { swapDraft($0) }),
+            augments: Self.filled(comp.augments.map(\.name)),
+            augment_types: Self.filled(comp.augmentTypes.map(\.rawValue)),
+            notes: Self.trimmed(comp.notes),
             source: comp.source,
             patch: comp.patch,
-            unsure: comp.unsure.isEmpty ? nil : comp.unsure
+            unsure: Self.filled(comp.unsure)
         )
     }
+
+    private func swapDraft(_ swap: CompSwap) -> Draft.Swap {
+        Draft.Swap(
+            level: swap.level,
+            champion: englishName(swap.championId),
+            replaces: swap.replaces.map(englishName),
+            items: Self.filled(swap.items.map(englishItem)),
+            note: Self.trimmed(swap.note)
+        )
+    }
+
+    /// Leaves an empty list out.
+    private static func filled<Element>(_ list: [Element]) -> [Element]? { list.isEmpty ? nil : list }
 
     private func names(_ arguments: JSONValue) -> Answer {
         switch arguments["kind"]?.string {
@@ -299,8 +451,24 @@ struct CompTools {
             lines.append("\(englishName(unit.championId)): \(unit.items.map(englishItem).joined(separator: ", "))")
         }
         if !comp.componentPriority.isEmpty {
-            lines.append("Components: \(comp.componentPriority.map { englishItem($0.itemId) }.joined(separator: " > "))")
+            let components = comp.componentPriority.map { step in
+                englishItem(step.itemId) + (step.count.map { " x\($0)" } ?? "")
+            }
+            lines.append("Components: \(components.joined(separator: " > "))")
         }
+        for item in comp.altItems {
+            let owner = item.championId.map { " for \(englishName($0))" } ?? ""
+            lines.append("Alternative\(owner): \(englishItem(item.itemId))\(item.when.isEmpty ? "" : " (\(item.when))")")
+        }
+        if !comp.earlyUnits.isEmpty {
+            let early = comp.earlyUnits.map { unit in
+                let items = unit.items.map(englishItem).joined(separator: ", ")
+                return englishName(unit.championId) + (items.isEmpty ? "" : " (\(items))")
+            }
+            lines.append("Early: \(early.joined(separator: ", "))")
+        }
+        for swap in comp.lateUnits { lines.append("Level \(swap.level ?? 0): \(describe(swap))") }
+        for swap in comp.flexUnits { lines.append("Flex: \(describe(swap))") }
         if !comp.augments.isEmpty {
             lines.append("Augments: \(comp.augments.map(\.name).joined(separator: ", "))")
         }
@@ -308,6 +476,13 @@ struct CompTools {
             lines.append("Augment types: \(comp.augmentTypes.map(\.rawValue).joined(separator: " > "))")
         }
         return lines.joined(separator: "\n")
+    }
+
+    private func describe(_ swap: CompSwap) -> String {
+        var text = englishName(swap.championId)
+        if let replaced = swap.replaces { text += " for \(englishName(replaced))" }
+        if !swap.items.isEmpty { text += ", with \(swap.items.map(englishItem).joined(separator: ", "))" }
+        return swap.note.isEmpty ? text : "\(text) (\(swap.note))"
     }
 }
 
@@ -319,10 +494,11 @@ extension CompTools {
     picture or a description of a comp and wants to keep it, read it and call save_comp. Save what the source \
     shows and don't fill gaps with your own picks: leave out what isn't there, and list anything you couldn't \
     read clearly in unsure, so the user can check it. Put each thing in its own field and only the rest in \
-    notes. Comps saved with an older version can have augments or a component order in their notes: when the \
-    user asks to move them, call get_comp, put them in augments, augment_types and component_priority, take \
-    them out of notes, and call save_comp with everything else unchanged. The comps are for reference only. \
-    Don't use these tools to advise on a match in progress.
+    notes. Comps saved with an older version can have things in their notes that now have a field, such as \
+    alternative items, the early board, level 9 and 10 units, flex units, augments or a component order: when \
+    the user asks to move them, call get_comp, put each in its field, take it out of notes, and call save_comp \
+    with everything else unchanged. The comps are for reference only. Don't use these tools to advise on a \
+    match in progress.
     """
 
     /// As sent to the client, so it is written as JSON.
@@ -372,9 +548,70 @@ extension CompTools {
             },
             "component_priority": {
               "type": "array",
-              "uniqueItems": true,
-              "items": {"type": "string"},
+              "items": {
+                "type": "object",
+                "properties": {
+                  "component": {"type": "string"},
+                  "count": {"type": "integer", "minimum": 1, "maximum": 20, "description": "How many the comp's items need in all, if known."}
+                },
+                "required": ["component"]
+              },
               "description": "Only components, such as Recurve Bow: which to take first, most important first, each once. If the source has no such order, leave this out unless the user wants one worked out from the recipes, and then say in notes that it was worked out."
+            },
+            "alternative_items": {
+              "type": "array",
+              "description": "Items to use instead of those in units, such as artifacts or a second option. One entry per item.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "item": {"type": "string"},
+                  "champion": {"type": "string", "description": "Whose, if known. Must also be in units."},
+                  "when": {"type": "string", "description": "When to take it, if the source says, in a few words of the user's language."}
+                },
+                "required": ["item"]
+              }
+            },
+            "early_units": {
+              "type": "array",
+              "description": "The board to open with, before the one in units.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "champion": {"type": "string"},
+                  "stars": {"type": "integer", "minimum": 1, "maximum": 3},
+                  "items": {"type": "array", "maxItems": 3, "items": {"type": "string"}, "description": "Only if the source shows who holds them."}
+                },
+                "required": ["champion"]
+              }
+            },
+            "late_units": {
+              "type": "array",
+              "description": "Champions who join at a high level, usually 9 or 10. Leave them out of units, unless the source's board has them.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "level": {"type": "integer", "minimum": 1, "maximum": 11},
+                  "champion": {"type": "string"},
+                  "replaces": {"type": "string", "description": "Who leaves for them, if the source says. Must be in units."},
+                  "items": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
+                  "note": {"type": "string", "description": "A condition, in a few words of the user's language."}
+                },
+                "required": ["level", "champion"]
+              }
+            },
+            "flex_units": {
+              "type": "array",
+              "description": "Champions who can be swapped in at any time.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "champion": {"type": "string"},
+                  "replaces": {"type": "string", "description": "Who leaves for them, if the source says. Must be in units or late_units. Leave out if it doesn't say; never guess."},
+                  "items": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
+                  "note": {"type": "string", "description": "A condition, in a few words of the user's language."}
+                },
+                "required": ["champion"]
+              }
             },
             "augments": {
               "type": "array",
@@ -383,12 +620,12 @@ extension CompTools {
             },
             "augment_types": {
               "type": "array",
-              "maxItems": 3,
+              "maxItems": 4,
               "uniqueItems": true,
-              "items": {"type": "string", "enum": ["econ", "items", "combat"]},
+              "items": {"type": "string", "enum": ["econ", "items", "combat", "emblem"]},
               "description": "Which types of augment to look for, most important first, if the source ranks them, such as combat > items > econ."
             },
-            "notes": {"type": "string", "description": "Anything else the source says that has no field of its own, such as alternative items, early boards, or how the comp uses Collab, whose champions change every game. In the user's language."},
+            "notes": {"type": "string", "description": "Anything else the source says that has no field of its own, such as how to play each stage, or how the comp uses Collab, whose champions change every game. In the user's language."},
             "source": {"type": "string", "description": "Where the comp is from, such as a site or a player."},
             "patch": {"type": "string", "description": "Patch, if shown."},
             "unsure": {"type": "array", "items": {"type": "string"}, "description": "What you couldn't read clearly, one short line each, in the user's language."}

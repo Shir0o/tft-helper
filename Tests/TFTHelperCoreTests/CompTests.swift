@@ -62,6 +62,22 @@ final class CompTests: XCTestCase {
         XCTAssertEqual(comp.augmentTypes, [.combat, .econ])
     }
 
+    func testAlternativesAndSwapsFollowTheirChampion() {
+        let zoe = CompUnit(championId: "DA_Zoe19")
+        var comp = Comp(
+            name: "A", units: [zoe],
+            altItems: [CompAltItem(itemId: "DA_BlueBuff", championId: "DA_Zoe19"), CompAltItem(itemId: "DA_RedBuff")],
+            lateUnits: [CompSwap(championId: "DA_Smeech19", level: 9, replaces: "DA_Zoe19")],
+            flexUnits: [CompSwap(championId: "DA_Zac19", replaces: "DA_Zoe19")]
+        )
+        comp.setChampion("DA_Ziggs19", of: zoe.id)
+        XCTAssertEqual(comp.altItems.map(\.championId), ["DA_Ziggs19", nil])
+        XCTAssertEqual((comp.lateUnits + comp.flexUnits).map(\.replaces), ["DA_Ziggs19", "DA_Ziggs19"])
+        comp.remove(zoe.id)
+        XCTAssertEqual(comp.altItems.map(\.itemId), ["DA_RedBuff"])
+        XCTAssertEqual((comp.lateUnits + comp.flexUnits).map(\.replaces), [nil, nil])
+    }
+
     func testTidyDropsEmptyAugments() {
         var comp = Comp(name: " A ", augments: ["", " 潘朵拉的板凳 ", " "].map { CompAugment(name: $0) })
         comp.tidy()
@@ -76,7 +92,11 @@ final class CompTests: XCTestCase {
         let old = Comp(
             name: "Old", units: [CompUnit(championId: "DA_Zoe19", position: hex(1, 2), stars: 2, items: ["DA_BlueBuff"])],
             itemPriority: [CompItemStep(itemId: "DA_BlueBuff", championId: "DA_Zoe19")],
-            componentPriority: [CompItemStep(itemId: "DA_Component_RecurveBow")],
+            componentPriority: [CompItemStep(itemId: "DA_Component_RecurveBow", count: 2)],
+            altItems: [CompAltItem(itemId: "DA_LastWhisper", championId: "DA_Zoe19", when: "w")],
+            earlyUnits: [CompUnit(championId: "DA_Zac19")],
+            lateUnits: [CompSwap(championId: "DA_Smeech19", level: 9, replaces: "DA_Zoe19", items: ["DA_BlueBuff"])],
+            flexUnits: [CompSwap(championId: "DA_Ziggs19", note: "f")],
             augments: [CompAugment(name: "a")], augmentTypes: [.items, .econ],
             notes: "n", source: "s", patch: "p", unsure: ["u"],
             createdAt: Date(timeIntervalSince1970: 1), updatedAt: Date(timeIntervalSince1970: 1)
@@ -119,6 +139,8 @@ final class CompTests: XCTestCase {
         XCTAssertEqual(comp.name, "Old")
         XCTAssertEqual(comp.units.first?.position, hex(3, 0))
         XCTAssertEqual(comp.componentPriority, [])
+        XCTAssertEqual(comp.altItems, [])
+        XCTAssertTrue(comp.earlyUnits.isEmpty && comp.lateUnits.isEmpty && comp.flexUnits.isEmpty)
         XCTAssertEqual(comp.augments, [])
         XCTAssertEqual(comp.augmentTypes, [])
         try store.save(comp)
