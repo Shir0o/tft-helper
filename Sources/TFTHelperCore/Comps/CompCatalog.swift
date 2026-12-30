@@ -1,13 +1,13 @@
 import Foundation
 
-/// The champions and items a comp can use, found by English name, Taiwan name
+/// The champions, summoned units and items a comp can use, found by English name, Taiwan name
 /// or Riot's ID.
 public struct CompCatalog: Sendable {
     public struct Entry: Identifiable, Hashable, Sendable {
         public let id: String
         public let name: String
         public let nameZh: String
-        /// Nil for items.
+        /// Nil for items and summoned units.
         public let cost: Int?
     }
 
@@ -19,11 +19,14 @@ public struct CompCatalog: Sendable {
         case unknown([Entry])
     }
 
-    /// By cost, then by name.
+    /// Everyone who can stand on the board: champions by cost and name, then
+    /// the units that traits summon.
     public let champions: [Entry]
     public let items: [Entry]
 
     private let championsByID: [String: TFTChampion]
+    private let summonsByID: [String: TFTSummon]
+    private let traitsBySummon: [String: TFTTrait]
     private let itemsByID: [String: Entry]
     private let championIndex: [String: [Entry]]
     private let itemIndex: [String: [Entry]]
@@ -51,6 +54,15 @@ public struct CompCatalog: Sendable {
             }
         }
 
+        var summons: [Entry] = []
+        for summon in data.summons {
+            let entry = Entry(id: summon.id, name: summon.name, nameZh: summon.nameZh, cost: nil)
+            summons.append(entry)
+            // Without its prefix the ID is also a spelling in use: "Ukelele".
+            let shortID = String(summon.id.split(separator: "_").last ?? "")
+            championKeys += [summon.id, shortID, summon.name, summon.nameZh].map { (Self.key($0), entry) }
+        }
+
         var itemKeys: [(String, Entry)] = []
         var items: [Entry] = []
         for (id, nameZh) in itemNames where Self.isHeldByChampions(id) {
@@ -69,9 +81,11 @@ public struct CompCatalog: Sendable {
             itemKeys += keys.map { ($0, entry) }
         }
 
-        self.champions = champions.sorted { ($0.cost ?? 0, $0.name) < ($1.cost ?? 0, $1.name) }
+        self.champions = champions.sorted { ($0.cost ?? 0, $0.name) < ($1.cost ?? 0, $1.name) } + summons
         self.items = items.sorted { $0.name < $1.name }
         championsByID = Dictionary(data.champions.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        summonsByID = Dictionary(data.summons.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        traitsBySummon = summonsByID.compactMapValues { data.trait(id: $0.trait) }
         itemsByID = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         championIndex = Self.index(championKeys)
         itemIndex = Self.index(itemKeys)
@@ -81,9 +95,12 @@ public struct CompCatalog: Sendable {
 
     public func champion(id: String) -> TFTChampion? { championsByID[id] }
 
+    /// The trait that summons this unit; nil for a champion.
+    public func summoningTrait(of id: String) -> TFTTrait? { traitsBySummon[id] }
+
     /// The Taiwan name, or a readable name for an ID that isn't bundled.
     public func championName(_ id: String) -> String {
-        championsByID[id]?.nameZh ?? RiotNames.plainName(id)
+        championsByID[id]?.nameZh ?? summonsByID[id]?.nameZh ?? RiotNames.plainName(id)
     }
 
     public func itemName(_ id: String) -> String {

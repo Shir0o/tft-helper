@@ -27,12 +27,25 @@ public struct TFTTrait: Codable, Identifiable, Hashable, Sendable {
     public var isUnique: Bool { breakpoints == [1] }
 }
 
+/// A unit that a trait puts on the board instead of the shop, such as Rock's
+/// Infernal Idol. Data Dragon's champion list leaves these out, so they are kept
+/// by hand. The instruments' Taiwan names are plain translations, not checked
+/// against the game.
+public struct TFTSummon: Codable, Identifiable, Hashable, Sendable {
+    public let id: String
+    public let name: String
+    public let nameZh: String
+    /// ID of the trait that gives it.
+    public let trait: String
+}
+
 /// The bundled Set 19 snapshot. Everything is local; nothing is fetched at runtime.
 public struct SetData: Codable, Sendable {
     public let setNumber: Int
     public let name: String
     public let patch: String
     public let champions: [TFTChampion]
+    public let summons: [TFTSummon]
     public let traits: [TFTTrait]
 
     /// Loads the bundled `set19.json` resource.

@@ -12,7 +12,8 @@ item names come from it too, and show which traits have an emblem. Data Dragon h
 breakpoints or champion traits, so those come from the official TFT site of
 Tencent, the game's publisher in China. --write copies them into set19.json;
 without it the script only reports differences. Each champion
-and trait must have its bundled .webp next to set19.json.
+and trait must have its bundled .webp next to set19.json. Units that a trait summons
+("summons") are kept by hand, because Data Dragon's champion list leaves them out.
 """
 
 from __future__ import annotations
@@ -91,6 +92,7 @@ def write_set_data(set_data: dict, path: Path) -> None:
     path.write_text(
         "{\n" + head
         + '  "champions": [\n' + rows(set_data["champions"]) + "\n  ],\n"
+        + '  "summons": [\n' + rows(set_data["summons"]) + "\n  ],\n"
         + '  "traits": [\n' + rows(set_data["traits"]) + "\n  ]\n}\n",
         encoding="utf-8",
     )
@@ -198,6 +200,10 @@ def validate_set_data(set_data: dict, version: str, resources: Path, dd: dict, o
     missing = set(dd["trait", "en_US"]) - trait_ids - UNUSED_TRAITS
     if missing:
         errors.append(f"Data Dragon traits missing from set data: {sorted(missing)}")
+
+    for summon in set_data.get("summons", []):
+        if summon.get("trait") not in trait_ids:
+            errors.append(f"Summoned unit {summon.get('id')} has unknown trait {summon.get('trait')!r}")
 
     # Champions.
     champion_ids: set[str] = set()

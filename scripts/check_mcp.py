@@ -38,6 +38,8 @@ SAMPLES = [
             {"champion": "柔依", "row": 4, "column": 1, "stars": 3,
              "items": ["Blue Buff", "Jeweled Gauntlet", "Rabadon's Deathcap"]},
             {"champion": "Taliyah", "row": 4, "column": 2},
+            {"champion": "Maracas", "row": 3, "column": 1},
+            {"champion": "Infernal Idol", "row": 2, "column": 5},
         ],
         "item_priority": [
             {"item": "Blue Buff", "champion": "Zoe"},

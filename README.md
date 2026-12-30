@@ -40,6 +40,7 @@ Keep TFT Helper in Applications: the connection starts it from there, and it kee
 
 - Claude starts TFT Helper's own program with `--mcp`, a [Model Context Protocol](https://modelcontextprotocol.io) server over standard input and output. It opens no port and no window, and works whether or not the app is open.
 - It can save, list and read comps and look up names. It can't delete, and it can't reach recordings, settings or the game.
+- Units that a trait puts on the board count as champions here: Rock's Infernal Idol and Beach Pop's instruments.
 - Champion and item names must match this set's. An unclear name is sent back to Claude to fix, so nothing is saved by guesswork. Augment names are kept as the source writes them, because the app has no list to check them against.
 - Comps are JSON files in `~/Library/Application Support/TFTHelper/Comps`. Deleted ones go to the Trash.
 

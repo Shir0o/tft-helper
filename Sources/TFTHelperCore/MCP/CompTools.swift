@@ -248,8 +248,10 @@ struct CompTools {
     private func names(_ arguments: JSONValue) -> Answer {
         switch arguments["kind"]?.string {
         case "champions":
-            return Answer(text: catalog.champions.map { "\($0.name) / \($0.nameZh) (\($0.cost ?? 0) cost)" }
-                .joined(separator: "\n"))
+            return Answer(text: catalog.champions.map { entry in
+                let origin = catalog.summoningTrait(of: entry.id).map { "from \($0.name)" } ?? "\(entry.cost ?? 0) cost"
+                return "\(entry.name) / \(entry.nameZh) (\(origin))"
+            }.joined(separator: "\n"))
         case "items":
             return Answer(text: catalog.items.map { "\($0.name) / \($0.nameZh)" }.joined(separator: "\n"))
         default:
@@ -320,7 +322,7 @@ extension CompTools {
             "units": {
               "type": "array",
               "minItems": 1,
-              "description": "Every champion on the board.",
+              "description": "Every champion on the board, and every unit a trait puts there: Rock's Infernal Idol and Beach Pop's instruments, such as Maracas. List a unit once for each hex it takes.",
               "items": {
                 "type": "object",
                 "properties": {
@@ -383,7 +385,7 @@ extension CompTools {
       {
         "name": "list_names",
         "title": "List champion or item names",
-        "description": "Lists every champion or item of the current set in English and Traditional Chinese.",
+        "description": "Lists every champion (with the units that traits summon) or item of the current set in English and Traditional Chinese.",
         "inputSchema": {
           "type": "object",
           "properties": {"kind": {"type": "string", "enum": ["champions", "items"]}},

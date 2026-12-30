@@ -162,6 +162,9 @@ final class MCPServerTests: XCTestCase {
         XCTAssertTrue(try call("save_comp", #"{"id": "x", "name": "A", "units": [{"champion": "Zoe"}]}"#).isError)
         XCTAssertTrue(try call("save_comp", #"{"name": "A"}"#).isError)
         XCTAssertTrue(try call("list_names", "{}").isError)
+        let champions = try call("list_names", #"{"kind": "champions"}"#).text
+        XCTAssertTrue(champions.contains("Zoe / 柔依 (1 cost)"))
+        XCTAssertTrue(champions.contains("Infernal Idol / 煉獄偶像 (from Rock)"))
         XCTAssertTrue(try call("list_names", #"{"kind": "items"}"#).text.contains("Infinity Edge / 無盡之刃"))
         XCTAssertEqual(try call("list_comps", "{}").text, "No comps are saved yet.")
     }

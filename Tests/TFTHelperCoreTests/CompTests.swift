@@ -159,13 +159,26 @@ final class CompCatalogTests: XCTestCase {
     }
 
     func testEveryListedNameFindsItsEntry() {
-        XCTAssertEqual(catalog.champions.count, 94)
+        XCTAssertEqual(catalog.champions.count, 94 + 7)
         for entry in catalog.champions {
             for name in [entry.id, entry.name, entry.nameZh] { XCTAssertEqual(champion(name), entry.id, name) }
         }
         for entry in catalog.items {
             for name in [entry.id, entry.name, entry.nameZh] { XCTAssertEqual(item(name), entry.id, name) }
         }
+    }
+
+    /// Units that a trait puts on the board take a hex like a champion.
+    func testFindsSummonedUnits() {
+        XCTAssertEqual(champion("Infernal Idol"), "TFT19_Demonvision_InfernalIdol")
+        XCTAssertEqual(champion("煉獄偶像"), "TFT19_Demonvision_InfernalIdol")
+        for name in ["Maracas", "maracas", "沙鈴"] { XCTAssertEqual(champion(name), "TFT19_Maracas", name) }
+        XCTAssertEqual(champion("Ukelele"), champion("Ukulele"))
+        XCTAssertEqual(champion("Steel Drums"), "TFT19_SteelDrums")
+        XCTAssertEqual(catalog.championName("TFT19_Maracas"), "沙鈴")
+        XCTAssertEqual(catalog.summoningTrait(of: "TFT19_Maracas")?.name, "Beach Pop")
+        XCTAssertNil(catalog.summoningTrait(of: "DA_Zoe19"))
+        XCTAssertNil(catalog.champions.last?.cost, "Summoned units come last")
     }
 
     func testTheTwoAkaliMustBeToldApart() {
