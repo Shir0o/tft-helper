@@ -82,6 +82,45 @@ struct CompPriorityEditor: View {
     }
 }
 
+// MARK: - Component priority
+
+struct CompComponentsEditor: View {
+    let library: CompLibrary
+    let comp: Comp
+
+    var body: some View {
+        // Each component at most once.
+        let used = Set(comp.componentPriority.map(\.itemId))
+        let unused = (library.catalog?.components ?? []).filter { !used.contains($0.id) }
+        CompSection(title: "散件優先順序") {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(comp.componentPriority.enumerated()), id: \.element.id) { index, step in
+                    OrderedRow(index: index, count: comp.componentPriority.count) {
+                        PickerButton(title: library.itemName(step.itemId), entries: unused) { item in
+                            guard let item else { return }
+                            library.edit { comp in
+                                guard let index = comp.componentPriority.firstIndex(where: { $0.id == step.id }) else { return }
+                                comp.componentPriority[index].itemId = item.id
+                            }
+                        }
+                        Spacer(minLength: 0)
+                    } move: { offset in
+                        library.edit { $0.componentPriority.move(step.id, by: offset) }
+                    } remove: {
+                        library.edit { $0.componentPriority.removeAll { $0.id == step.id } }
+                    }
+                }
+                if !unused.isEmpty {
+                    PickerButton(title: "加入散件", symbol: "plus", entries: unused) { item in
+                        guard let item else { return }
+                        library.edit { $0.componentPriority.append(CompItemStep(itemId: item.id)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
 // MARK: - Champions
 
 struct CompUnitsEditor: View {

@@ -81,6 +81,7 @@ final class MCPServerTests: XCTestCase {
       {"champion": "柔依", "row": 4, "column": 1, "stars": 3, "items": ["藍Buff", "Jeweled Gauntlet"]},
       {"champion": "Taric"}
     ], "item_priority": [{"item": "Blue Buff", "champion": "Zoe"}, {"item": "女神之淚"}],
+    "component_priority": ["女神之淚", "B.F. Sword"],
     "augments": ["Pandora's Bench", " 獨行俠 ", ""], "augment_types": ["combat", "裝備"],
     "notes": " 合作每場不同 ", "patch": "16.24", "unsure": ["塔里克的位置", " "]}
     """
@@ -98,6 +99,10 @@ final class MCPServerTests: XCTestCase {
         XCTAssertEqual(comp.units[1].stars, 3)
         XCTAssertEqual(comp.itemPriority.map(\.itemId), ["DA_BlueBuff", "DA_Component_TearOfTheGoddess"])
         XCTAssertEqual(comp.itemPriority.map(\.championId), ["DA_Zoe19", nil])
+        XCTAssertEqual(
+            comp.componentPriority.map(\.itemId), ["DA_Component_TearOfTheGoddess", "DA_Component_BFSword"]
+        )
+        XCTAssertTrue(answer.text.contains("Components: Tear Of The Goddess > BF Sword"))
         XCTAssertEqual(comp.augments.map(\.name), ["Pandora's Bench", "獨行俠"])
         XCTAssertEqual(comp.augmentTypes, [.combat, .items])
         XCTAssertTrue(answer.text.contains("Augment types: combat > items"))
@@ -129,6 +134,7 @@ final class MCPServerTests: XCTestCase {
         XCTAssertEqual(again.units.map(\.items), comp.units.map(\.items))
         XCTAssertEqual(again.units.map(\.position), comp.units.map(\.position))
         XCTAssertEqual(again.itemPriority.map(\.itemId), comp.itemPriority.map(\.itemId))
+        XCTAssertEqual(again.componentPriority.map(\.itemId), comp.componentPriority.map(\.itemId))
         XCTAssertEqual(again.augments.map(\.name), comp.augments.map(\.name))
         XCTAssertEqual(again.augmentTypes, comp.augmentTypes)
     }
@@ -144,6 +150,7 @@ final class MCPServerTests: XCTestCase {
           {"champion": "Leona", "row": 1},
           {"champion": "Viego", "stars": 4, "items": ["Infinity Edgy"]}
         ], "item_priority": [{"item": "Blue Buff", "champion": "Ahri"}],
+        "component_priority": ["Blue Buff", "反曲弓", "Recurve Bow"],
         "augment_types": ["econ", "gold", "econ"]}
         """)
         XCTAssertTrue(answer.isError)
@@ -151,6 +158,7 @@ final class MCPServerTests: XCTestCase {
         for expected in [
             "name:", "Closest: Mordekaiser", "Akali (K/DA)", "row must be 1 to 4", "already taken by 札克",
             "both row and column", "stars must be", "Infinity Edge", "Ahri is not in units",
+            "component_priority[0] (Blue Buff): not a component", "component_priority[2] (Recurve Bow): list each",
             "augment_types[1] (gold): use econ, items, combat", "augment_types[2] (econ): list each type once"
         ] {
             XCTAssertTrue(answer.text.contains(expected), "\(expected) is missing from:\n\(answer.text)")

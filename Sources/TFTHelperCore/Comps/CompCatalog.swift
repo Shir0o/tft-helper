@@ -23,6 +23,8 @@ public struct CompCatalog: Sendable {
     /// the units that traits summon.
     public let champions: [Entry]
     public let items: [Entry]
+    /// The items that others are made from.
+    public let components: [Entry]
 
     private let championsByID: [String: TFTChampion]
     private let summonsByID: [String: TFTSummon]
@@ -83,6 +85,7 @@ public struct CompCatalog: Sendable {
 
         self.champions = champions.sorted { ($0.cost ?? 0, $0.name) < ($1.cost ?? 0, $1.name) } + summons
         self.items = items.sorted { $0.name < $1.name }
+        components = self.items.filter { $0.id.contains("_Component_") }
         championsByID = Dictionary(data.champions.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         summonsByID = Dictionary(data.summons.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         traitsBySummon = summonsByID.compactMapValues { data.trait(id: $0.trait) }

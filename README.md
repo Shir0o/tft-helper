@@ -3,7 +3,7 @@
 A small native macOS app for Teamfight Tactics that does two things:
 
 - **錄影 (recordings):** records the game window locally with little load on the Mac.
-- **陣容 (saved comps):** keeps comps as a reference, with positions, items, item priority and augments. [Claude can fill them in from a screenshot](#saved-comps).
+- **陣容 (saved comps):** keeps comps as a reference, with positions, items, item and component priority, and augments. [Claude can fill them in from a screenshot](#saved-comps).
 
 To review a game with another tool, 拷貝路徑 copies the paths of its video and its data file (times, placement and result).
 
@@ -23,7 +23,7 @@ The interface is in Traditional Chinese and uses Riot's official Taiwan names.
 
 ## Saved comps
 
-Give Claude on your Mac a screenshot of a comp and ask it to save it to TFT Helper. Claude reads the picture and saves the champions, their hexes, stars and items, which items to make first, the recommended augments and which types of augment (econ, items or combat) come first. What it couldn't read clearly is marked for you to check. In the app you can look at, edit and delete comps.
+Give Claude on your Mac a screenshot of a comp and ask it to save it to TFT Helper. Claude reads the picture and saves the champions, their hexes, stars and items, which items to make and which components to take first, the recommended augments and which types of augment (econ, items or combat) come first. What it couldn't read clearly is marked for you to check. In the app you can look at, edit and delete comps.
 
 **Connect Claude once**
 

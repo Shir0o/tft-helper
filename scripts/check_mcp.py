@@ -48,6 +48,8 @@ SAMPLES = [
             {"item": "Morellonomicon", "champion": "Syndra"},
             {"item": "Tear of the Goddess"},
         ],
+        "component_priority": ["Tear of the Goddess", "Needlessly Large Rod", "Sparring Gloves", "Giant's Belt",
+                               "Chain Vest"],
         "augments": ["Pandora's Bench", "Solo Plate", "Worth the Wait"],
         "augment_types": ["combat", "items", "econ"],
         "notes": "範例陣容。合作英雄每場不同，有合適的就換掉艾希。",
