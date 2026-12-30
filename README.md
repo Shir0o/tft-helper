@@ -3,7 +3,7 @@
 A small native macOS app for Teamfight Tactics that does two things:
 
 - **錄影 (recordings):** records the game window locally with little load on the Mac.
-- **陣容 (saved comps):** keeps comps as a reference, with positions, items and item priority. [Claude can fill them in from a screenshot](#saved-comps).
+- **陣容 (saved comps):** keeps comps as a reference, with positions, items, item priority and augments. [Claude can fill them in from a screenshot](#saved-comps).
 
 To review a game with another tool, 拷貝路徑 copies the paths of its video and its data file (times, placement and result).
 
@@ -23,7 +23,7 @@ The interface is in Traditional Chinese and uses Riot's official Taiwan names.
 
 ## Saved comps
 
-Give Claude on your Mac a screenshot of a comp and ask it to save it to TFT Helper. Claude reads the picture and saves the champions, their hexes, stars and items, and which items to make first. What it couldn't read clearly is marked for you to check. In the app you can look at, edit and delete comps.
+Give Claude on your Mac a screenshot of a comp and ask it to save it to TFT Helper. Claude reads the picture and saves the champions, their hexes, stars and items, which items to make first, the recommended augments and which types of augment (econ, items or combat) come first. What it couldn't read clearly is marked for you to check. In the app you can look at, edit and delete comps.
 
 **Connect Claude once**
 
@@ -40,7 +40,7 @@ Keep TFT Helper in Applications: the connection starts it from there, and it kee
 
 - Claude starts TFT Helper's own program with `--mcp`, a [Model Context Protocol](https://modelcontextprotocol.io) server over standard input and output. It opens no port and no window, and works whether or not the app is open.
 - It can save, list and read comps and look up names. It can't delete, and it can't reach recordings, settings or the game.
-- Champion and item names must match this set's. An unclear name is sent back to Claude to fix, so nothing is saved by guesswork.
+- Champion and item names must match this set's. An unclear name is sent back to Claude to fix, so nothing is saved by guesswork. Augment names are kept as the source writes them, because the app has no list to check them against.
 - Comps are JSON files in `~/Library/Application Support/TFTHelper/Comps`. Deleted ones go to the Trash.
 
 ## Post-game results (optional)

@@ -53,11 +53,20 @@ final class CompTests: XCTestCase {
 
     func testMoveStepStaysInBounds() {
         let steps = ["a", "b"].map { CompItemStep(itemId: $0) }
-        var comp = Comp(name: "A", itemPriority: steps)
-        comp.moveStep(steps[0].id, by: -1)
+        var comp = Comp(name: "A", itemPriority: steps, augmentTypes: [.econ, .combat])
+        comp.itemPriority.move(steps[0].id, by: -1)
         XCTAssertEqual(comp.itemPriority.map(\.itemId), ["a", "b"])
-        comp.moveStep(steps[0].id, by: 1)
+        comp.itemPriority.move(steps[0].id, by: 1)
         XCTAssertEqual(comp.itemPriority.map(\.itemId), ["b", "a"])
+        comp.augmentTypes.move(.combat, by: -1)
+        XCTAssertEqual(comp.augmentTypes, [.combat, .econ])
+    }
+
+    func testTidyDropsEmptyAugments() {
+        var comp = Comp(name: " A ", augments: ["", " 潘朵拉的板凳 ", " "].map { CompAugment(name: $0) })
+        comp.tidy()
+        XCTAssertEqual(comp.name, "A")
+        XCTAssertEqual(comp.augments.map(\.name), ["潘朵拉的板凳"])
     }
 
     // MARK: - Files
@@ -67,6 +76,7 @@ final class CompTests: XCTestCase {
         let old = Comp(
             name: "Old", units: [CompUnit(championId: "DA_Zoe19", position: hex(1, 2), stars: 2, items: ["DA_BlueBuff"])],
             itemPriority: [CompItemStep(itemId: "DA_BlueBuff", championId: "DA_Zoe19")],
+            augments: [CompAugment(name: "a")], augmentTypes: [.items, .econ],
             notes: "n", source: "s", patch: "p", unsure: ["u"],
             createdAt: Date(timeIntervalSince1970: 1), updatedAt: Date(timeIntervalSince1970: 1)
         )
@@ -77,6 +87,40 @@ final class CompTests: XCTestCase {
         XCTAssertEqual(store.list(), [new, old])
         XCTAssertEqual(store.load(old.id), old)
         XCTAssertNil(store.load(UUID()))
+    }
+
+    /// As 1.1.0 wrote it, before comps had augments.
+    func testLoadsCompsSavedBeforeAugments() throws {
+        let id = "11111111-2222-3333-4444-555555555555"
+        try store.createDirectory()
+        try Data("""
+        {
+          "createdAt" : "2026-12-30T08:00:00Z",
+          "id" : "\(id)",
+          "itemPriority" : [
+            { "championId" : "DA_Zoe19", "id" : "11111111-2222-3333-4444-666666666666", "itemId" : "DA_BlueBuff" }
+          ],
+          "name" : "Old",
+          "notes" : "",
+          "units" : [
+            {
+              "championId" : "DA_Zoe19",
+              "id" : "11111111-2222-3333-4444-777777777777",
+              "items" : [ "DA_BlueBuff" ],
+              "position" : { "col" : 0, "row" : 3 }
+            }
+          ],
+          "unsure" : [ ],
+          "updatedAt" : "2026-12-30T08:00:00Z"
+        }
+        """.utf8).write(to: directory.appendingPathComponent("\(id).json"))
+        let comp = try XCTUnwrap(store.list().first)
+        XCTAssertEqual(comp.name, "Old")
+        XCTAssertEqual(comp.units.first?.position, hex(3, 0))
+        XCTAssertEqual(comp.augments, [])
+        XCTAssertEqual(comp.augmentTypes, [])
+        try store.save(comp)
+        XCTAssertEqual(store.list(), [comp])
     }
 
     func testDeletingRemovesTheFile() throws {

@@ -1,7 +1,7 @@
 import SwiftUI
 import TFTHelperCore
 
-/// One comp: board, item priority, items per champion, notes. The same page
+/// One comp: board, item priority, items per champion, augments, notes. The same page
 /// edits it, on a copy that 完成 saves.
 struct CompDetailView: View {
     let library: CompLibrary
@@ -24,10 +24,12 @@ struct CompDetailView: View {
                     if isEditing {
                         CompPriorityEditor(library: library, comp: comp)
                         CompUnitsEditor(library: library, comp: comp)
+                        CompAugmentsEditor(library: library, comp: comp)
                         CompNotesEditor(library: library, comp: comp)
                     } else {
                         CompPriority(library: library, comp: comp)
                         CompItems(library: library, comp: comp)
+                        CompAugments(comp: comp)
                         CompNotes(comp: comp)
                     }
                 }
@@ -271,6 +273,48 @@ struct ItemChip: View {
             .padding(.horizontal, 7)
             .frame(height: 24)
             .background(palette.control, in: RoundedRectangle(cornerRadius: 7))
+    }
+}
+
+private struct CompAugments: View {
+    let comp: Comp
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        if !comp.augments.isEmpty || !comp.augmentTypes.isEmpty {
+            CompSection(title: "增幅裝置") {
+                if !comp.augmentTypes.isEmpty {
+                    part("類型優先順序") {
+                        HStack(spacing: 6) {
+                            ForEach(Array(comp.augmentTypes.enumerated()), id: \.element) { index, type in
+                                if index > 0 {
+                                    Image(systemName: "chevron.right")
+                                        .ui(11, .bold)
+                                        .foregroundStyle(palette.secondary)
+                                }
+                                Text(type.nameZh).ui(14, .medium)
+                            }
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(comp.augmentTypes.map(\.nameZh).joined(separator: "、"))
+                    }
+                }
+                if !comp.augments.isEmpty {
+                    part("推薦") {
+                        FlowLayout(spacing: 4) {
+                            ForEach(comp.augments) { ItemChip(text: $0.name) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func part(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).ui(12).foregroundStyle(palette.secondary)
+            content()
+        }
     }
 }
 

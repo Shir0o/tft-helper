@@ -116,7 +116,7 @@ final class CompLibrary {
 
     func finishEditing() {
         guard canFinishEditing, var comp = draft else { return }
-        comp.name = comp.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        comp.tidy()
         if comp != comps.first(where: { $0.id == comp.id }) {
             comp.updatedAt = Date()
             // Keep the edit open rather than lose it.
