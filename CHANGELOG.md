@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/Shir0o/tft-helper/compare/v1.3.0...v1.4.0) (2026-12-30)
+
+
+### Features
+
+* show item icons on comps ([#28](https://github.com/Shir0o/tft-helper/issues/28)) ([ab9fddc](https://github.com/Shir0o/tft-helper/commit/ab9fddc3af605bfe205955b73fa14be7cd2c2ca2))
+
 ## [1.3.0](https://github.com/Shir0o/tft-helper/compare/v1.2.0...v1.3.0) (2026-12-30)
 
 
