@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/Shir0o/tft-helper/compare/v1.1.0...v1.2.0) (2026-12-30)
+
+
+### Features
+
+* keep augments on comps and add summoned units ([#24](https://github.com/Shir0o/tft-helper/issues/24)) ([fbd0539](https://github.com/Shir0o/tft-helper/commit/fbd0539b53ebe519d7f2e8731ee51192d860ada2))
+
 ## [1.1.0](https://github.com/Shir0o/tft-helper/compare/v1.0.2...v1.1.0) (2026-12-30)
 
 
