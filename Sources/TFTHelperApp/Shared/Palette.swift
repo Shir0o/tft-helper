@@ -26,12 +26,16 @@ struct Palette: Equatable {
     var sidebar: Color
     var card: Color
     var control: Color
+    var emptyHex: Color
+    var chip: Color
     var text: Color
     var secondary: Color
     var gold: Color
     var outline: Color
     var divider: Color
+    var selectedRow: Color
     var selection: Color
+    var nameTag: Color
     var accent: Color
     var onAccent: Color
     var focus: Color
@@ -54,12 +58,16 @@ struct Palette: Equatable {
             sidebar: Color(hex: 0x171B2B),
             card: Color(hex: 0x1C2136),
             control: Color(hex: 0x2A3049),
+            emptyHex: Color(hex: 0x2A3049),
+            chip: Color(hex: wide ? 0x232941 : 0x2A3049),
             text: Color(hex: 0xEEF1FA),
             secondary: Color(hex: 0xC6CDE0),
             gold: Color(hex: 0xFFC95C),
             outline: Color(hex: 0x6F7AA8),
             divider: Color(hex: 0x2A3049),
+            selectedRow: Color(hex: 0x323A5C),
             selection: Color(hex: 0xFFFFFF),
+            nameTag: Color(hex: 0x0B0E1A),
             accent: Color(hex: 0xF5B437),
             onAccent: Color(hex: 0x1C1503),
             focus: Color(hex: 0x6CB2FF),
@@ -79,12 +87,16 @@ struct Palette: Equatable {
             sidebar: Color(hex: 0xF3F5F9),
             card: Color(hex: wide ? 0xF3F5F9 : 0xFFFFFF),
             control: Color(hex: wide ? 0xE3E8F1 : 0xEEF1F6),
+            emptyHex: Color(hex: 0xE3E8F1),
+            chip: Color(hex: 0xE3E8F1),
             text: Color(hex: 0x161B27),
             secondary: Color(hex: 0x4B5468),
             gold: Color(hex: 0x8A5A00),
             outline: Color(hex: 0x7C8799),
             divider: Color(hex: 0xD6DCE7),
+            selectedRow: Color(hex: 0xDCE4F2),
             selection: Color(hex: 0x161B27),
+            nameTag: Color(hex: 0x161B27),
             accent: Color(hex: 0x161B27),
             onAccent: Color(hex: 0xFFFFFF),
             focus: Color(hex: 0x1F6FD6),

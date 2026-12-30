@@ -1,6 +1,11 @@
 # tft-helper
 
-A small native macOS recorder for Teamfight Tactics. It records the game window locally with little load on the Mac. To review a game with another tool, 拷貝路徑 copies the paths of its video and its data file (times, placement and result).
+A small native macOS app for Teamfight Tactics that does two things:
+
+- **錄影 (recordings):** records the game window locally with little load on the Mac.
+- **陣容 (saved comps):** keeps comps as a reference, with positions, items and item priority. [Claude can fill them in from a screenshot](#saved-comps).
+
+To review a game with another tool, 拷貝路徑 copies the paths of its video and its data file (times, placement and result).
 
 The interface is in Traditional Chinese and uses Riot's official Taiwan names.
 
@@ -13,7 +18,30 @@ The interface is in Traditional Chinese and uses Riot's official Taiwan names.
 - It never connects to the TFT or League client, and never contacts Riot while a match is on or a recording is being made.
 - By default it contacts no Riot service at all. The only other network access is the update check in signed release builds.
 - If you turn on [post-game results](#post-game-results-optional), it asks Riot's official API for your own match after the match is over.
-- It gives no recommendations or in-game advice.
+- Saved comps stay as you saved them. They never change with the match being played, and the app gives no recommendations or in-game advice.
+- It fetches nothing from comp sites.
+
+## Saved comps
+
+Give Claude on your Mac a screenshot of a comp and ask it to save it to TFT Helper. Claude reads the picture and saves the champions, their hexes, stars and items, and which items to make first. What it couldn't read clearly is marked for you to check. In the app you can look at, edit and delete comps.
+
+**Connect Claude once**
+
+- **Claude app:** in 陣容, press 連接 Claude (or 用 Claude 新增), then 加到 Claude, and install the extension Claude shows. It also works in the Claude app's Code tab.
+- **Claude Code in Terminal:** press 拷貝指令 there and paste the command:
+
+  ```bash
+  claude mcp add --scope user tft-helper -- '/Applications/TFTHelper.app/Contents/MacOS/TFTHelperApp' --mcp
+  ```
+
+Keep TFT Helper in Applications: the connection starts it from there, and it keeps working after updates.
+
+**How it works**
+
+- Claude starts TFT Helper's own program with `--mcp`, a [Model Context Protocol](https://modelcontextprotocol.io) server over standard input and output. It opens no port and no window, and works whether or not the app is open.
+- It can save, list and read comps and look up names. It can't delete, and it can't reach recordings, settings or the game.
+- Champion and item names must match this set's. An unclear name is sent back to Claude to fix, so nothing is saved by guesswork.
+- Comps are JSON files in `~/Library/Application Support/TFTHelper/Comps`. Deleted ones go to the Trash.
 
 ## Post-game results (optional)
 
@@ -60,6 +88,7 @@ swift test
 bash scripts/package_app.sh
 ```
 
+- `scripts/check_mcp.py` checks the MCP server in a built app. It is for CI, because it saves sample comps.
 - `scripts/update_set_data.py` checks the bundled Set 19 data against Riot Data Dragon.
 - `scripts/make_icon.py` rebuilds `assets/AppIcon.icns` from `assets/AppIcon.svg`.
 - [CONTEXT.md](CONTEXT.md) is the glossary.

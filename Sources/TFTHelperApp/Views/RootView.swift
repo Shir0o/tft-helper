@@ -32,13 +32,59 @@ private struct RootContent: View {
     var body: some View {
         VStack(spacing: 0) {
             TopBar(model: model)
+            TabStrip(model: model)
             Rectangle().fill(palette.divider).frame(height: 1)
             ErrorNotice(model: model)
-            RecordingsView(model: model, wide: wide)
+            tabContent
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(palette.page)
         .foregroundStyle(palette.text)
+    }
+
+    @ViewBuilder
+    private var tabContent: some View {
+        switch model.selectedTab {
+        case .recordings:
+            RecordingsView(model: model, wide: wide)
+        case .comps:
+            CompsView(library: model.comps, wide: wide)
+        }
+    }
+}
+
+private struct TabStrip: View {
+    let model: AppModel
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(MainTab.allCases) { tab in
+                button(for: tab)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.bottom, 10)
+        .background(palette.sidebar)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("分頁")
+    }
+
+    private func button(for tab: MainTab) -> some View {
+        let isSelected = model.selectedTab == tab
+        return Button {
+            model.selectedTab = tab
+        } label: {
+            Label(tab.title, systemImage: tab.symbol).ui(14, .bold)
+        }
+        .buttonStyle(FilledButtonStyle(
+            fill: isSelected ? palette.selection : palette.chip,
+            foreground: isSelected ? palette.page : palette.text,
+            height: 32,
+            expands: true
+        ))
+        .keyboardShortcut(tab == .recordings ? "1" : "2", modifiers: .command)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -63,7 +109,8 @@ private struct ErrorNotice: View {
 
     /// The recordings already have their own permission notice.
     private var visibleMessage: String? {
-        if model.errorMessage == RecordingController.permissionMessage, model.needsScreenPermission {
+        if model.errorMessage == RecordingController.permissionMessage, model.needsScreenPermission,
+           model.selectedTab == .recordings {
             return nil
         }
         return model.errorMessage

@@ -3,6 +3,26 @@ import Foundation
 import Observation
 import TFTHelperCore
 
+enum MainTab: String, CaseIterable, Identifiable {
+    case recordings, comps
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .recordings: return "錄影"
+        case .comps: return "陣容"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .recordings: return "film.stack"
+        case .comps: return "hexagon"
+        }
+    }
+}
+
 /// Mirrors `RecordingController` one property at a time.
 ///
 /// The controller is an `ObservableObject`, so observing it directly would
@@ -13,7 +33,13 @@ import TFTHelperCore
 final class AppModel {
     let controller: RecordingController
     let results: MatchResults
+    /// Separate from everything here that follows the game.
+    let comps = CompLibrary()
 
+    /// Kept between launches. Only the user changes it.
+    var selectedTab: MainTab {
+        didSet { UserDefaults.standard.set(selectedTab.rawValue, forKey: Self.tabKey) }
+    }
     var isShowingSettings = false
 
     private(set) var phase: RecordingController.Phase = .idle
@@ -29,8 +55,11 @@ final class AppModel {
 
     @ObservationIgnored private var subscriptions: Set<AnyCancellable> = []
 
+    private static let tabKey = "selectedTab"
+
     init(controller: RecordingController) {
         self.controller = controller
+        selectedTab = UserDefaults.standard.string(forKey: Self.tabKey).flatMap { MainTab(rawValue: $0) } ?? .recordings
         results = MatchResults(controller: controller)
         retentionLimit = controller.retentionLimit
         subscribe()

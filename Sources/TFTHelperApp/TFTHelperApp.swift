@@ -1,7 +1,6 @@
 import AppKit
 import SwiftUI
 
-@main
 struct TFTHelperApp: App {
     static let windowID = "helper"
 
