@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/Shir0o/tft-helper/compare/v1.2.0...v1.3.0) (2026-12-30)
+
+
+### Features
+
+* keep a component priority on comps ([#26](https://github.com/Shir0o/tft-helper/issues/26)) ([1e1bbf9](https://github.com/Shir0o/tft-helper/commit/1e1bbf955d2373d6c60611b7261557c44189157a))
+
 ## [1.2.0](https://github.com/Shir0o/tft-helper/compare/v1.1.0...v1.2.0) (2026-12-30)
 
 
