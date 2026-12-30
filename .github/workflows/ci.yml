@@ -121,7 +121,6 @@ jobs:
           shoot comp-wide -selectedTab comps
           defaults delete com.shir0o.tft-helper "NSWindow Frame helper"
           defaults write -g AppleInterfaceStyle Dark
-          shoot comp-dark -selectedTab comps -selectedComp newest -AppleInterfaceStyle Dark
           shoot recordings-dark -selectedTab recordings
           # The next step needs an empty folder.
           rm "$SAMPLE"

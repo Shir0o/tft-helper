@@ -63,7 +63,9 @@ final class CompLibrary {
         }
     }
 
-    private func save(_ comp: Comp) {
+    /// False if it could not be saved; `problem` then says why.
+    @discardableResult
+    private func save(_ comp: Comp) -> Bool {
         do {
             try store.save(comp)
             problem = nil
@@ -71,6 +73,7 @@ final class CompLibrary {
             problem = "無法儲存陣容：\(error.localizedDescription)"
         }
         reload()
+        return problem == nil
     }
 
     func delete(_ comp: Comp) {
@@ -116,9 +119,10 @@ final class CompLibrary {
         comp.name = comp.name.trimmingCharacters(in: .whitespacesAndNewlines)
         if comp != comps.first(where: { $0.id == comp.id }) {
             comp.updatedAt = Date()
-            save(comp)
+            // Keep the edit open rather than lose it.
+            guard save(comp) else { return }
         }
-        if problem == nil { cancelEditing() }
+        cancelEditing()
     }
 
     func edit(_ change: (inout Comp) -> Void) {
