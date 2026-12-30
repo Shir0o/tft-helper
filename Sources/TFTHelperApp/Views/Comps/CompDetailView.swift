@@ -1,7 +1,7 @@
 import SwiftUI
 import TFTHelperCore
 
-/// One comp: board, item priority, items per champion, augments, notes. The same page
+/// One comp: board, item and component priority, items per champion, augments, notes. The same page
 /// edits it, on a copy that 完成 saves.
 struct CompDetailView: View {
     let library: CompLibrary
@@ -23,11 +23,13 @@ struct CompDetailView: View {
                         .modifier(CompCardStyle())
                     if isEditing {
                         CompPriorityEditor(library: library, comp: comp)
+                        CompComponentsEditor(library: library, comp: comp)
                         CompUnitsEditor(library: library, comp: comp)
                         CompAugmentsEditor(library: library, comp: comp)
                         CompNotesEditor(library: library, comp: comp)
                     } else {
                         CompPriority(library: library, comp: comp)
+                        CompComponents(library: library, comp: comp)
                         CompItems(library: library, comp: comp)
                         CompAugments(comp: comp)
                         CompNotes(comp: comp)
@@ -196,6 +198,33 @@ private struct CompPriority: View {
         }
         .lineLimit(1)
         .accessibilityElement(children: .combine)
+    }
+}
+
+private struct CompComponents: View {
+    let library: CompLibrary
+    let comp: Comp
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        if !comp.componentPriority.isEmpty {
+            CompSection(title: "散件優先順序") {
+                FlowLayout(spacing: 4) {
+                    ForEach(Array(comp.componentPriority.enumerated()), id: \.element.id) { index, step in
+                        HStack(spacing: 4) {
+                            if index > 0 {
+                                Image(systemName: "chevron.right")
+                                    .ui(11, .bold)
+                                    .foregroundStyle(palette.secondary)
+                            }
+                            ItemChip(text: library.itemName(step.itemId))
+                        }
+                    }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(comp.componentPriority.map { library.itemName($0.itemId) }.joined(separator: "、"))
+            }
+        }
     }
 }
 

@@ -44,6 +44,7 @@ struct CompTools {
         var name: String
         var units: [Unit]
         var item_priority: [Step]?
+        var component_priority: [String]?
         var augments: [String]?
         var augment_types: [String]?
         var notes: String?
@@ -139,6 +140,19 @@ struct CompTools {
             if let item { steps.append(CompItemStep(itemId: item, championId: champion)) }
         }
 
+        var components: [CompItemStep] = []
+        for (index, name) in (draft.component_priority ?? []).enumerated() {
+            let place = "component_priority[\(index)] (\(name))"
+            guard let item = found(catalog.findItem(name), name, at: place, kind: "items", &problems) else { continue }
+            if !catalog.components.contains(where: { $0.id == item }) {
+                problems.append("\(place): not a component. Use \(catalog.components.map(\.name).joined(separator: ", ")).")
+            } else if components.contains(where: { $0.itemId == item }) {
+                problems.append("\(place): list each component once.")
+            } else {
+                components.append(CompItemStep(itemId: item))
+            }
+        }
+
         var types: [AugmentType] = []
         for (index, name) in (draft.augment_types ?? []).enumerated() {
             let place = "augment_types[\(index)] (\(name))"
@@ -159,6 +173,7 @@ struct CompTools {
             name: name,
             units: units,
             itemPriority: steps,
+            componentPriority: components,
             augments: (draft.augments ?? []).compactMap { Self.trimmed($0).map { CompAugment(name: $0) } },
             augmentTypes: types,
             notes: Self.trimmed(draft.notes) ?? "",
@@ -236,6 +251,8 @@ struct CompTools {
             item_priority: comp.itemPriority.map {
                 Draft.Step(item: englishItem($0.itemId), champion: $0.championId.map(englishName))
             },
+            component_priority: comp.componentPriority.isEmpty
+                ? nil : comp.componentPriority.map { englishItem($0.itemId) },
             augments: comp.augments.isEmpty ? nil : comp.augments.map(\.name),
             augment_types: comp.augmentTypes.isEmpty ? nil : comp.augmentTypes.map(\.rawValue),
             notes: comp.notes.isEmpty ? nil : comp.notes,
@@ -281,6 +298,9 @@ struct CompTools {
         for unit in comp.units where !unit.items.isEmpty {
             lines.append("\(englishName(unit.championId)): \(unit.items.map(englishItem).joined(separator: ", "))")
         }
+        if !comp.componentPriority.isEmpty {
+            lines.append("Components: \(comp.componentPriority.map { englishItem($0.itemId) }.joined(separator: " > "))")
+        }
         if !comp.augments.isEmpty {
             lines.append("Augments: \(comp.augments.map(\.name).joined(separator: ", "))")
         }
@@ -298,8 +318,11 @@ extension CompTools {
     TFT Helper keeps the user's Teamfight Tactics comps as a reference on this Mac. When the user shares a \
     picture or a description of a comp and wants to keep it, read it and call save_comp. Save what the source \
     shows and don't fill gaps with your own picks: leave out what isn't there, and list anything you couldn't \
-    read clearly in unsure, so the user can check it. The comps are for reference only. Don't use these tools \
-    to advise on a match in progress.
+    read clearly in unsure, so the user can check it. Put each thing in its own field and only the rest in \
+    notes. Comps saved with an older version can have augments or a component order in their notes: when the \
+    user asks to move them, call get_comp, put them in augments, augment_types and component_priority, take \
+    them out of notes, and call save_comp with everything else unchanged. The comps are for reference only. \
+    Don't use these tools to advise on a match in progress.
     """
 
     /// As sent to the client, so it is written as JSON.
@@ -337,7 +360,7 @@ extension CompTools {
             },
             "item_priority": {
               "type": "array",
-              "description": "Which items to make first across the whole team, most important first. Components are fine too.",
+              "description": "The source's own order of what to make first across the whole team, most important first. Finished items and components can be mixed, as the source has them.",
               "items": {
                 "type": "object",
                 "properties": {
@@ -346,6 +369,12 @@ extension CompTools {
                 },
                 "required": ["item"]
               }
+            },
+            "component_priority": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"type": "string"},
+              "description": "Only components, such as Recurve Bow: which to take first, most important first, each once. If the source has no such order, leave this out unless the user wants one worked out from the recipes, and then say in notes that it was worked out."
             },
             "augments": {
               "type": "array",
@@ -359,7 +388,7 @@ extension CompTools {
               "items": {"type": "string", "enum": ["econ", "items", "combat"]},
               "description": "Which types of augment to look for, most important first, if the source ranks them, such as combat > items > econ."
             },
-            "notes": {"type": "string", "description": "Anything else the source says, such as alternative items, early boards, or how the comp uses Collab, whose champions change every game. In the user's language."},
+            "notes": {"type": "string", "description": "Anything else the source says that has no field of its own, such as alternative items, early boards, or how the comp uses Collab, whose champions change every game. In the user's language."},
             "source": {"type": "string", "description": "Where the comp is from, such as a site or a player."},
             "patch": {"type": "string", "description": "Patch, if shown."},
             "unsure": {"type": "array", "items": {"type": "string"}, "description": "What you couldn't read clearly, one short line each, in the user's language."}

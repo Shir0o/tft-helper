@@ -76,6 +76,7 @@ final class CompTests: XCTestCase {
         let old = Comp(
             name: "Old", units: [CompUnit(championId: "DA_Zoe19", position: hex(1, 2), stars: 2, items: ["DA_BlueBuff"])],
             itemPriority: [CompItemStep(itemId: "DA_BlueBuff", championId: "DA_Zoe19")],
+            componentPriority: [CompItemStep(itemId: "DA_Component_RecurveBow")],
             augments: [CompAugment(name: "a")], augmentTypes: [.items, .econ],
             notes: "n", source: "s", patch: "p", unsure: ["u"],
             createdAt: Date(timeIntervalSince1970: 1), updatedAt: Date(timeIntervalSince1970: 1)
@@ -117,6 +118,7 @@ final class CompTests: XCTestCase {
         let comp = try XCTUnwrap(store.list().first)
         XCTAssertEqual(comp.name, "Old")
         XCTAssertEqual(comp.units.first?.position, hex(3, 0))
+        XCTAssertEqual(comp.componentPriority, [])
         XCTAssertEqual(comp.augments, [])
         XCTAssertEqual(comp.augmentTypes, [])
         try store.save(comp)
@@ -204,6 +206,7 @@ final class CompCatalogTests: XCTestCase {
             "Red Buff": "DA_RedBuff"
         ]
         for (name, id) in expected { XCTAssertEqual(item(name), id, name) }
+        XCTAssertEqual(catalog.components.count, 10)
         XCTAssertNil(item("Reforger"), "Not something a champion holds")
     }
 

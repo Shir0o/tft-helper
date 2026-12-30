@@ -109,7 +109,8 @@ public struct Comp: Codable, Identifiable, Hashable, Sendable {
     public var units: [CompUnit]
     /// Most important first.
     public var itemPriority: [CompItemStep]
-    // Optional because files saved by 1.1.0 don't have them.
+    // Optional because files from older versions don't have them.
+    private var savedComponentPriority: [CompItemStep]?
     private var savedAugments: [CompAugment]?
     private var savedAugmentTypes: [AugmentType]?
     public var notes: String
@@ -120,6 +121,12 @@ public struct Comp: Codable, Identifiable, Hashable, Sendable {
     public var unsure: [String]
     public let createdAt: Date
     public var updatedAt: Date
+
+    /// Which item components to take first, for nobody in particular.
+    public var componentPriority: [CompItemStep] {
+        get { savedComponentPriority ?? [] }
+        set { savedComponentPriority = newValue.isEmpty ? nil : newValue }
+    }
 
     /// Recommended augments, best first.
     public var augments: [CompAugment] {
@@ -135,6 +142,7 @@ public struct Comp: Codable, Identifiable, Hashable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case id, name, units, itemPriority, notes, source, patch, unsure, createdAt, updatedAt
+        case savedComponentPriority = "componentPriority"
         case savedAugments = "augments"
         case savedAugmentTypes = "augmentTypes"
     }
@@ -144,6 +152,7 @@ public struct Comp: Codable, Identifiable, Hashable, Sendable {
         name: String,
         units: [CompUnit] = [],
         itemPriority: [CompItemStep] = [],
+        componentPriority: [CompItemStep] = [],
         augments: [CompAugment] = [],
         augmentTypes: [AugmentType] = [],
         notes: String = "",
@@ -163,6 +172,7 @@ public struct Comp: Codable, Identifiable, Hashable, Sendable {
         self.unsure = unsure
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.componentPriority = componentPriority
         self.augments = augments
         self.augmentTypes = augmentTypes
     }
