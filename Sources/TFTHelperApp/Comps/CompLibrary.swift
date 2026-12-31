@@ -11,6 +11,8 @@ final class CompLibrary {
     /// Nil only if the bundled set data is missing.
     let catalog: CompCatalog?
     let icons: ItemIconLibrary
+    /// Finds the names in notes, to show them with icons.
+    let nameFinder: CompNameFinder?
 
     private(set) var comps: [Comp] = []
     var selectedID: UUID?
@@ -30,6 +32,7 @@ final class CompLibrary {
         self.store = store
         let catalog = try? CompCatalog.loadBundled()
         self.catalog = catalog
+        nameFinder = catalog.map(CompNameFinder.init(catalog:))
         icons = ItemIconLibrary(catalog: catalog, mayRequest: mayDownload)
         comps = store.list()
         // Launch argument used by CI to screenshot a comp: -selectedComp newest

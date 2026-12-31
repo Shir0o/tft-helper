@@ -35,7 +35,7 @@ struct CompDetailView: View {
                         CompItems(library: library, comp: comp)
                         CompVariants(library: library, comp: comp)
                         CompAugments(comp: comp)
-                        CompNotes(comp: comp)
+                        CompNotes(library: library, comp: comp)
                     }
                 }
                 .padding(wide ? 20 : 12)
@@ -374,16 +374,14 @@ private struct CompAugments: View {
 }
 
 private struct CompNotes: View {
+    let library: CompLibrary
     let comp: Comp
     @Environment(\.palette) private var palette
 
     var body: some View {
         if !comp.notes.isEmpty {
             CompSection(title: "備註") {
-                Text(comp.notes)
-                    .ui(13)
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
+                CompNotesText(library: library, comp: comp)
             }
         }
         Text(origin)
