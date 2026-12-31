@@ -100,10 +100,10 @@ struct CompComponentsEditor: View {
                     OrderedRow(index: index, count: comp.componentPriority.count) {
                         PickerButton(title: library.itemName(step.itemId), itemID: step.itemId, entries: unused) { item in
                             guard let item else { return }
-                            library.edit { comp in
-                                guard let index = comp.componentPriority.firstIndex(where: { $0.id == step.id }) else { return }
-                                comp.componentPriority[index].itemId = item.id
-                            }
+                            library.edit { $0.componentPriority.update(step.id) { $0.itemId = item.id } }
+                        }
+                        CountMenu(count: step.count) { count in
+                            library.edit { $0.componentPriority.update(step.id) { $0.count = count } }
                         }
                         Spacer(minLength: 0)
                     } move: { offset in
@@ -120,6 +120,32 @@ struct CompComponentsEditor: View {
                 }
             }
         }
+    }
+}
+
+private struct CountMenu: View {
+    let count: Int?
+    let pick: (Int?) -> Void
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        Menu {
+            Button("不指定") { pick(nil) }
+            Divider()
+            ForEach(1...9, id: \.self) { count in
+                Button("\(count) 個") { pick(count) }
+            }
+        } label: {
+            Text(count.map { "×\($0)" } ?? "幾個？").ui(13, .medium)
+        }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
+        .buttonStyle(FilledButtonStyle(
+            fill: palette.control, foreground: count == nil ? palette.secondary : palette.text,
+            height: 28, horizontalPadding: 8
+        ))
+        .accessibilityLabel("需要幾個")
+        .accessibilityValue(count.map { "\($0) 個" } ?? "不指定")
     }
 }
 
@@ -363,7 +389,7 @@ private struct AddButton: View {
     }
 }
 
-private struct IconButton: View {
+struct IconButton: View {
     let symbol: String
     let label: String
     var tint: Color?
@@ -383,7 +409,7 @@ private struct IconButton: View {
 }
 
 /// A button that opens a searchable list of champions or items.
-private struct PickerButton: View {
+struct PickerButton: View {
     let title: String
     var symbol: String?
     /// Adds the item's icon.

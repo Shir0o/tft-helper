@@ -1,7 +1,7 @@
 import SwiftUI
 import TFTHelperCore
 
-/// One comp: board, item and component priority, items per champion, augments, notes. The same page
+/// One comp: board, items, other champions, augments, notes. The same page
 /// edits it, on a copy that 完成 saves.
 struct CompDetailView: View {
     let library: CompLibrary
@@ -25,12 +25,15 @@ struct CompDetailView: View {
                         CompPriorityEditor(library: library, comp: comp)
                         CompComponentsEditor(library: library, comp: comp)
                         CompUnitsEditor(library: library, comp: comp)
+                        CompAltItemsEditor(library: library, comp: comp)
+                        CompVariantsEditor(library: library, comp: comp)
                         CompAugmentsEditor(library: library, comp: comp)
                         CompNotesEditor(library: library, comp: comp)
                     } else {
                         CompPriority(library: library, comp: comp)
                         CompComponents(library: library, comp: comp)
                         CompItems(library: library, comp: comp)
+                        CompVariants(library: library, comp: comp)
                         CompAugments(comp: comp)
                         CompNotes(comp: comp)
                     }
@@ -219,14 +222,18 @@ private struct CompComponents: View {
                                     .ui(11, .bold)
                                     .foregroundStyle(palette.secondary)
                             }
-                            ItemChip(text: library.itemName(step.itemId), itemID: step.itemId)
+                            ItemChip(text: componentName(step), itemID: step.itemId)
                         }
                     }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(comp.componentPriority.map { library.itemName($0.itemId) }.joined(separator: "、"))
+                .accessibilityLabel(comp.componentPriority.map(componentName).joined(separator: "、"))
             }
         }
+    }
+
+    private func componentName(_ step: CompItemStep) -> String {
+        library.itemName(step.itemId) + (step.count.map { " ×\($0)" } ?? "")
     }
 }
 
@@ -243,14 +250,15 @@ struct StepNumber: View {
     }
 }
 
-/// Only champions that hold items; the board shows the rest.
+/// Only champions that hold items or could hold others; the board shows the rest.
 private struct CompItems: View {
     let library: CompLibrary
     let comp: Comp
 
     var body: some View {
-        let holders = comp.units.filter { !$0.items.isEmpty }
-        if !holders.isEmpty {
+        let holders = self.holders
+        let unassigned = comp.altItems.filter { $0.championId == nil }
+        if !holders.isEmpty || !unassigned.isEmpty {
             CompSection(title: "誰拿什麼裝備") {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(holders) { unit in
@@ -263,23 +271,41 @@ private struct CompItems: View {
                                     Text(library.championName(unit.championId)).ui(13, .bold)
                                     if let stars = unit.stars, stars > 1 { StarLabel(count: stars) }
                                 }
-                                FlowLayout(spacing: 4) {
-                                    ForEach(Array(unit.items.enumerated()), id: \.offset) { _, item in
-                                        ItemChip(text: library.itemName(item), itemID: item)
+                                if !unit.items.isEmpty {
+                                    FlowLayout(spacing: 4) {
+                                        ForEach(Array(unit.items.enumerated()), id: \.offset) { _, item in
+                                            ItemChip(text: library.itemName(item), itemID: item)
+                                        }
                                     }
+                                }
+                                let alternatives = self.alternatives(for: unit)
+                                if !alternatives.isEmpty {
+                                    CompPart(title: "替代") { CompAltItems(library: library, items: alternatives) }
                                 }
                             }
                         }
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(library.describe(unit))
+                        .accessibilityElement(children: .contain)
+                    }
+                    if !unassigned.isEmpty {
+                        CompPart(title: "替代裝備") { CompAltItems(library: library, items: unassigned) }
                     }
                 }
             }
         }
     }
+
+    private var holders: [CompUnit] {
+        comp.units.filter { !$0.items.isEmpty || !alternatives(for: $0).isEmpty }
+    }
+
+    /// Shown once, for the first unit who is that champion.
+    private func alternatives(for unit: CompUnit) -> [CompAltItem] {
+        guard comp.units.first(where: { $0.championId == unit.championId })?.id == unit.id else { return [] }
+        return comp.altItems.filter { $0.championId == unit.championId }
+    }
 }
 
-private struct StarLabel: View {
+struct StarLabel: View {
     let count: Int
     @Environment(\.palette) private var palette
 
@@ -320,7 +346,7 @@ private struct CompAugments: View {
         if !comp.augments.isEmpty || !comp.augmentTypes.isEmpty {
             CompSection(title: "增幅裝置") {
                 if !comp.augmentTypes.isEmpty {
-                    part("類型優先順序") {
+                    CompPart(title: "類型優先順序") {
                         HStack(spacing: 6) {
                             ForEach(Array(comp.augmentTypes.enumerated()), id: \.element) { index, type in
                                 if index > 0 {
@@ -336,20 +362,13 @@ private struct CompAugments: View {
                     }
                 }
                 if !comp.augments.isEmpty {
-                    part("推薦") {
+                    CompPart(title: "推薦") {
                         FlowLayout(spacing: 4) {
                             ForEach(comp.augments) { ItemChip(text: $0.name) }
                         }
                     }
                 }
             }
-        }
-    }
-
-    private func part(_ title: String, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).ui(12).foregroundStyle(palette.secondary)
-            content()
         }
     }
 }

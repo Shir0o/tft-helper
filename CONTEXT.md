@@ -18,9 +18,13 @@
 
 **Item priority (裝備優先順序)** — The order in which a **Comp** wants its items made, each optionally for one champion.
 
-**Component priority (散件優先順序)** — The order in which a **Comp** wants item components, each once. The **Item priority** can also hold components, where the source mixes them with finished items.
+**Component priority (散件優先順序)** — The order in which a **Comp** wants item components, each once, with how many it needs if known. The **Item priority** can also hold components, where the source mixes them with finished items.
 
-**Augment type priority (增幅裝置類型優先順序)** — The order in which a **Comp** wants types of augment: econ (經濟), items (裝備) and combat (戰鬥), as comp guides sort them. Fixed when saved, like the augments themselves; no win rates, and never a suggestion for the match being played.
+**Alternative item (替代裝備)** — An item for a **Comp** to use instead of the usual ones, optionally for one champion and with when to take it.
+
+**Early units (前期陣容), late units (後期加入), flex units (彈性替換)** — Champions of a **Comp** beside its board: the ones to open with, the ones who join at a high level, and the ones who can stand in for another. They have no positions, and who they replace is left open when the source doesn't say.
+
+**Augment type priority (增幅裝置類型優先順序)** — The order in which a **Comp** wants types of augment: econ (經濟), items (裝備), combat (戰鬥) and emblem (徽章), as comp guides sort them. Fixed when saved, like the augments themselves; no win rates, and never a suggestion for the match being played.
 
 **Unsure (看不清楚的地方)** — What Claude couldn't read clearly when it saved a **Comp**, shown until the user confirms it.
 
