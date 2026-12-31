@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/Shir0o/tft-helper/compare/v1.5.0...v1.6.0) (2026-12-31)
+
+
+### Features
+
+* show icons in comp notes ([#32](https://github.com/Shir0o/tft-helper/issues/32)) ([83fbad3](https://github.com/Shir0o/tft-helper/commit/83fbad3f9e1fd76e27180d5ea0ff5ed4a4dc467e))
+
 ## [1.5.0](https://github.com/Shir0o/tft-helper/compare/v1.4.0...v1.5.0) (2026-12-31)
 
 
