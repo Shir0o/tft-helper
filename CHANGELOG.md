@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/Shir0o/tft-helper/compare/v1.4.0...v1.5.0) (2026-12-31)
+
+
+### Features
+
+* keep alternatives, early, late and flex champions on comps ([#30](https://github.com/Shir0o/tft-helper/issues/30)) ([8018bf2](https://github.com/Shir0o/tft-helper/commit/8018bf228760a409bb79752add2222d7e3f0fdd9))
+
 ## [1.4.0](https://github.com/Shir0o/tft-helper/compare/v1.3.0...v1.4.0) (2026-12-30)
 
 
