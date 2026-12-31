@@ -24,7 +24,7 @@ The interface is in Traditional Chinese and uses Riot's official Taiwan names.
 
 ## Saved comps
 
-Give Claude on your Mac a screenshot of a comp and ask it to save it to TFT Helper. Claude reads the picture and saves the champions, their hexes, stars and items, which items to make and which components to take first, alternative items, the early board, who joins at level 9 or 10, who can be swapped in, the recommended augments and which types of augment (econ, items, combat or emblem) come first. What it couldn't read clearly is marked for you to check. In the app you can look at, edit and delete comps.
+Give Claude on your Mac a screenshot of a comp and ask it to save it to TFT Helper. Claude reads the picture and saves the champions, their hexes, stars and items, which items to make and which components to take first, alternative items, the early board, who joins at level 9 or 10, who can be swapped in, the recommended augments and which types of augment (econ, items, combat or emblem) come first. What it couldn't read clearly is marked for you to check. In the app you can look at, edit and delete comps. Champions, items and components named in the notes have their icons.
 
 **Connect Claude once**
 
